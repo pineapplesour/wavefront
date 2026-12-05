@@ -57,11 +57,12 @@ export function drawLive(canvas, beat, names, t, opts = {}) {
   const len = beat[names[0]].length, pxPerMs = (cssW - 64) / len, mm = pxPerMs * 40; // 1 mm = 40 ms
   paper(ctx, cssW, cssH, mm);
   const rowH = cssH / names.length;
-  let amax = 0.6; for (const n of names) { const d = beat[n]; for (let i = 0; i < d.length; i++) amax = Math.max(amax, Math.abs(d[i]), opts.ghost ? Math.abs(opts.ghost[n][i] || 0) : 0); }
+  let amax = 0.6; for (const n of names) { const d = beat[n]; for (let i = 0; i < d.length; i++) amax = Math.max(amax, Math.abs(d[i]), opts.ghost ? Math.abs(opts.ghost[n][i] || 0) : 0, opts.ref ? Math.abs(opts.ref[n][i] || 0) : 0); }
   const pxPerMv = Math.min(10 * mm, (rowH * 0.46) / amax);
   ctx.font = '700 13px Pretendard Variable, system-ui, sans-serif';
   names.forEach((n, r) => {
     const yb = rowH * r + rowH * 0.6, d = beat[n];
+    if (opts.ref) { ctx.setLineDash([5, 4]); trace(ctx, opts.ref[n], 0, Math.min(len, opts.ref[n].length), 48, yb, pxPerMs, pxPerMv, 'rgba(49,130,246,.7)', 1.6); ctx.setLineDash([]); }
     if (opts.ghost) trace(ctx, opts.ghost[n], 0, len, 48, yb, pxPerMs, pxPerMv, 'rgba(240,68,82,.55)', 2.2);
     trace(ctx, d, 0, len, 48, yb, pxPerMs, pxPerMv, 'rgba(25,31,40,.13)', 1.2);
     const k = Math.max(1, Math.min(len, Math.round(t)));

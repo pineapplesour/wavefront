@@ -24,18 +24,20 @@ let geo, heart;
   const rvot = await call('local', { q: [-20, 45, 5] }); S.defaultFocus = (await call('nearest', { p: rvot.p })).c;
   const apex = await call('local', { q: [6, 0, 66] }); S.apexFocus = (await call('nearest', { p: apex.p })).c;
   const lat = await call('local', { q: [0, -33, 15] }); S.lvLat = (await call('nearest', { p: lat.p })).c;
+  const h = await call('compute', { cfg: {} }); h.leadsObj = toObj(h.leads); S.healthy = h;
   buildScenarioList(); buildChips(); buildTweak();
   $('#about').innerHTML = renderAbout();
-  await select(SCENARIOS[0]);
+  const linked = readLink(location.hash);
+  await select(linked ? S.scn : SCENARIOS[0]);
   requestAnimationFrame(loop);
-  if (location.hash.length > 1) go(location.hash.slice(1));
+  if (!linked && location.hash.length > 1) go(location.hash.slice(1));
 })().catch((e) => { console.error(e); $('#loading') && ($('#loading').textContent = 'Could not start: ' + e.message); });
 
 // ---------------------------------------------------------------- views
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
 function go(view) {
   if (!['explore', 'pace', 'name', 'about'].includes(view)) return;
-  S.view = view; history.replaceState(null, '', '#' + view);
+  S.view = view; if (!location.hash.startsWith('#' + view + '?')) history.replaceState(null, '', '#' + view);
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
   document.querySelectorAll('.view').forEach((v) => (v.hidden = v.dataset.view !== view));
   $('#hero').hidden = view !== 'explore';
@@ -91,7 +93,11 @@ function showBeat(r, { title, ghost = null, focusText } = {}) {
   heart.setState({ vent: v, atria: r.showKind === 'cond' || !r.showKind ? r.atria : null, dead: masks.dead, isch: masks.isch });
   const beat = {}, t0 = Math.round((r.showT0 ?? 0) - 40), len = tEnd + 40;
   for (const k of LEADS) { const src = r.leadsObj[k]; const a = new Float32Array(len); for (let i = 0; i < len; i++) a[i] = src[t0 + i] || 0; beat[k] = a; }
-  S.beat = beat; S.ghost = ghost; S.tEnd = tEnd;
+  S.beat = beat; S.ghost = ghost; S.tEnd = tEnd; S.ref = null;
+  if (S.healthy && !ghost && r !== S.healthy && r.showKind === 'cond') { // healthy beat aligned at the start of the P wave
+    const hb = S.healthy, h0 = Math.round(hb.showT0 - 40); S.ref = {}; for (const k of LEADS) { const a = new Float32Array(len); for (let i = 0; i < len; i++) a[i] = hb.leadsObj[k][h0 + i] || 0; S.ref[k] = a; } }
+  else if (S.healthy && !ghost && r !== S.healthy && r.showKind) { // extra or escape beat: align the healthy QRS with this beat's first ventricular cell
+    const hb = S.healthy, off = Math.round(hb.beats[0].t - (r.vent.tmin || 0) - 40); S.ref = {}; for (const k of LEADS) { const a = new Float32Array(len); for (let i = 0; i < len; i++) a[i] = hb.leadsObj[k][off + i] || 0; S.ref[k] = a; } }
   $('#scrub').max = tEnd; $('#heartTitle').textContent = title;
   $('#heartHint').textContent = focusText || (r.showKind === 'ect' ? 'Showing the extra beat. Click the ventricles to move where it starts.' : r.showKind === 'junc' ? 'Showing the backup (escape) beat.' : 'Drag to rotate. Red = cells that just fired.');
   heart.setTime(S.t);
@@ -125,8 +131,23 @@ function renderExplain(scn, r) {
     <div class="blk"><b>What we changed in the heart</b><p>${scn.did}</p></div>
     <div class="blk"><b>What to look for on the ECG</b><p>${scn.see}</p></div>
     ${scn.id === 'hyperk' ? `<div class="blk kslider"><label for="kInline">Serum potassium: <span id="kv">${k.toFixed(1)}</span> mmol/L</label><input id="kInline" type="range" min="3.5" max="9" step="0.1" value="${k}" style="width:100%;accent-color:#3182f6"></div>` : ''}
-    <div class="blk"><b>What the simulation measured</b><ul class="found">${lines.join('')}</ul></div>`;
+    <div class="blk"><b>What the simulation measured</b><ul class="found">${lines.join('')}</ul></div>
+    <button class="ghostbtn share" id="shareBtn">🔗 Copy a link to this exact heart</button> <span class="hint">Teachers: send it as an exercise.</span>`;
+  $('#shareBtn').addEventListener('click', async () => { const u = shareLink(); try { await navigator.clipboard.writeText(u); toast('Link copied. Anyone who opens it gets this heart.'); } catch { prompt('Copy this link:', u); } history.replaceState(null, '', u.slice(u.indexOf('#'))); });
   const ki = $('#kInline'); if (ki) ki.addEventListener('input', () => { $('#kv').textContent = (+ki.value).toFixed(1); S.tweak.K = +ki.value; debounced(); });
+}
+
+function shareLink() {
+  const q = new URLSearchParams({ s: S.scn.id }); if (S.scn.needsFocus && S.focus >= 0) q.set('f', S.focus);
+  for (const [k, v] of Object.entries(S.tweak)) q.set(k, v);
+  return location.origin + location.pathname + '#explore?' + q.toString();
+}
+function readLink(hash) {
+  const i = hash.indexOf('?'); if (i < 0) return false; const q = new URLSearchParams(hash.slice(i + 1));
+  const scn = SCENARIOS.find((x) => x.id === q.get('s')); if (!scn) return false;
+  S.tweak = {}; for (const k of ['rate', 'avDelay', 'vPurk', 'vMyo', 'apd', 'K']) if (q.has(k) && isFinite(+q.get(k))) S.tweak[k] = +q.get(k);
+  if (q.has('f') && Number.isInteger(+q.get('f')) && +q.get('f') >= 0 && +q.get('f') < geo.N && geo.type[+q.get('f')] <= 2) S.focus = +q.get('f');
+  S.scn = scn; return true;
 }
 
 // ---------------------------------------------------------------- lead chips + live trace
@@ -153,13 +174,15 @@ function loop(now) {
 function paint() {
   if (!S.beat) return;
   heart.setTime(S.t);
-  drawLive($('#live'), S.beat, S.live, S.t + 40, { ghost: S.ghost, label: S.ghost ? 'red = mystery beat' : '' });
+  const ref = S.ref && $('#cmp').checked && S.scn.id !== 'normal' && S.view !== 'pace' ? S.ref : null;
+  drawLive($('#live'), S.beat, S.live, S.t + 40, { ghost: S.ghost, ref, label: S.ghost ? 'red = mystery beat' : ref ? 'blue dashed = healthy heart' : '' });
   $('#scrub').value = Math.max(0, S.t); $('#time').textContent = Math.round(Math.max(0, S.t)) + ' ms';
 }
 $('#play').addEventListener('click', () => { S.playing = !S.playing; $('#play').textContent = S.playing ? '❚❚' : '▶'; if (S.playing && S.t >= S.tEnd) S.t = -40; });
 $('#scrub').addEventListener('input', (e) => { S.playing = false; $('#play').textContent = '▶'; S.t = +e.target.value; paint(); });
 $('#speed').addEventListener('change', (e) => (S.speed = +e.target.value));
 $('#cut').addEventListener('change', (e) => heart.setCut(e.target.checked));
+$('#cmp').addEventListener('change', paint);
 new ResizeObserver(() => { paint(); if (S.result && S.view === 'explore') draw12($('#ecg12'), S.result.leadsObj, { highlight: S.live }); }).observe(document.body);
 
 // ---------------------------------------------------------------- tweak the physics

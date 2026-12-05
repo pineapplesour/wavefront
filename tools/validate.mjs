@@ -29,6 +29,11 @@ const check = (scenario, claim, ok, measured) => checks.push({ scenario, claim, 
   check('Healthy heart', 'P wave upright in II', peak(normal, 'II', nb.t - m.pr, nb.t - m.pr + 100) > 0.05, `${f(peak(normal, 'II', nb.t - m.pr, nb.t - m.pr + 100))} mV`);
   check('Healthy heart', 'QRS mostly negative in aVR and V1, positive in V6', area(normal, 'aVR', nb.t, nb.t + nQ) < 0 && area(normal, 'V1', nb.t, nb.t + nQ) < 0 && area(normal, 'V6', nb.t, nb.t + nQ) > 0,
     `aVR ${f(area(normal, 'aVR', nb.t, nb.t + nQ) * 1000, 0)}, V1 ${f(area(normal, 'V1', nb.t, nb.t + nQ) * 1000, 0)}, V6 ${f(area(normal, 'V6', nb.t, nb.t + nQ) * 1000, 0)} µV·s`);
+  const pk = (l, sg) => (sg > 0 ? peak : trough)(normal, l, nb.t, nb.t + nQ);
+  check('Healthy heart', 'Amplitudes in adult limits: S(V1)+R(V5) under 3.5 mV (no false LVH), R in II 0.5-2.0 mV, R in V5 0.8-2.6 mV', -pk('V1', -1) + pk('V5', 1) < 3.5 && pk('II', 1) > 0.5 && pk('II', 1) < 2.0 && pk('V5', 1) > 0.8 && pk('V5', 1) < 2.6,
+    `S(V1)+R(V5) ${f(-pk('V1', -1) + pk('V5', 1))}, R(II) ${f(pk('II', 1))}, R(V5) ${f(pk('V5', 1))} mV`);
+  { const tv = Math.max(...['V2', 'V3', 'V4'].map((l) => peak(normal, l, nb.t + nQ + 20, nb.t + m.qt)));
+    check('Healthy heart', 'Precordial T waves 0.1-1.0 mV', tv > 0.1 && tv < 1.0, `tallest T in V2-V4 ${f(tv)} mV`); }
   check('Healthy heart', 'R/S transition between V2 and V5', area(normal, 'V2', nb.t, nb.t + nQ) < 0 && area(normal, 'V5', nb.t, nb.t + nQ) > 0, 'V2 negative, V5 positive');
   const tA = (l) => area(normal, l, nb.t + nQ + 60, nb.t + m.qt);
   check('Healthy heart', 'T upright in I, II, V4-V6 and inverted in aVR', tA('I') > 0 && tA('II') > 0 && tA('V4') > 0 && tA('V5') > 0 && tA('V6') > 0 && tA('aVR') < 0, `T area II ${f(tA('II') * 1000, 0)}, aVR ${f(tA('aVR') * 1000, 0)} µV·s`);
@@ -51,7 +56,8 @@ const check = (scenario, claim, ok, measured) => checks.push({ scenario, claim, 
   check('Left bundle branch block', 'QRS 120 ms or more', q >= 120, `${q} ms`);
   check('Left bundle branch block', 'V1 mostly negative, V6 and I mostly positive', area(r, 'V1', b.t, b.t + q) < 0 && area(r, 'V6', b.t, b.t + q) > 0 && area(r, 'I', b.t, b.t + q) > 0, 'V1 QS/rS, V6 broad R');
   check('Left bundle branch block', 'No septal q wave in V6', trough(r, 'V6', b.t, b.t + 20) > -0.1, `first 20 ms min ${f(trough(r, 'V6', b.t, b.t + 20))} mV`);
-  check('Left bundle branch block', 'T wave opposite to QRS in V6', area(r, 'V6', b.t + q + 40, b.t + r.measures.qt) * area(r, 'V6', b.t, b.t + q) < 0 || st(r, 'V6') < 0, `ST in V6 ${f(st(r, 'V6'))} mV`); }
+  { const qa = area(r, 'V6', b.t, b.t + q), ta = area(r, 'V6', b.t + q, b.t + r.measures.qt); // ST-T area vs QRS area
+    check('Left bundle branch block', 'ST-T in V6 discordant (opposite) to the QRS', qa * ta < 0, `QRS area ${f(qa * 1000, 0)}, ST-T area ${f(ta * 1000, 0)} µV·s`); } }
 // RBBB
 { const r = run({ rbb: false }), b = first(r), q = r.measures.qrs;
   check('Right bundle branch block', 'QRS 120 ms or more', q >= 120, `${q} ms`);
@@ -62,7 +68,7 @@ const check = (scenario, claim, ok, measured) => checks.push({ scenario, claim, 
   check('WPW (left lateral pathway)', 'Delta wave negative in I and aVL, V1 positive', area(r, 'I', b.t, b.t + 30) < 0 && area(r, 'aVL', b.t, b.t + 30) < 0 && area(r, 'V1', b.t, b.t + r.measures.qrs) > 0, 'first 30 ms of QRS'); }
 // STEMIs
 { const r = run({ ischemia: 'LAD' }); const v = ['V2', 'V3', 'V4'].map((l) => st(r, l)), n = ['V2', 'V3', 'V4'].map((l) => st(normal, l));
-  check('Anterior STEMI', 'ST elevation of 0.1 mV or more (vs healthy) in V2-V4', v.every((x, i) => x - n[i] >= 0.1), v.map((x, i) => `${['V2', 'V3', 'V4'][i]} +${f(x - n[i])}`).join(', ') + ' mV');
+  check('Anterior STEMI', 'ST elevation of 0.1 mV or more (vs healthy) in V2-V4, none over 1 mV', v.every((x, i) => x - n[i] >= 0.1 && x - n[i] < 1), v.map((x, i) => `${['V2', 'V3', 'V4'][i]} +${f(x - n[i])}`).join(', ') + ' mV');
   check('Anterior STEMI', 'Inferior leads (II, III, aVF) stay under 0.1 mV of ST change', ['II', 'III', 'aVF'].every((l) => Math.abs(st(r, l) - st(normal, l)) < 0.1), ['II', 'III', 'aVF'].map((l) => `${l} ${f(st(r, l) - st(normal, l))}`).join(', ') + ' mV'); }
 { const r = run({ ischemia: 'RCA' }); const d = (l) => st(r, l) - st(normal, l);
   check('Inferior STEMI', 'ST elevation in III and aVF', d('III') > 0.05 && d('aVF') > 0.05, `III +${f(d('III'))}, aVF +${f(d('aVF'))} mV`);
@@ -78,7 +84,7 @@ const check = (scenario, claim, ok, measured) => checks.push({ scenario, claim, 
 // potassium
 { const r = run({ K: 7.8 }), b = first(r); const T = (x, bb) => peak(x, 'V3', bb.t + x.measures.qrs + 20, bb.t + x.measures.qt);
   const P = (x, bb) => peak(x, 'II', bb.t - x.measures.pr, bb.t - 10);
-  check('Hyperkalaemia (K 7.8)', 'T wave in V3 taller than healthy by 30% or more', T(r, b) > 1.3 * T(normal, nb), `${f(T(normal, nb))} → ${f(T(r, b))} mV`);
+  check('Hyperkalaemia (K 7.8)', 'T wave in V3 at least 1.5x taller than healthy, and under 2 mV', T(r, b) > 1.5 * T(normal, nb) && T(r, b) < 2, `${f(T(normal, nb))} → ${f(T(r, b))} mV`);
   check('Hyperkalaemia (K 7.8)', 'P wave flatter, PR and QRS longer', P(r, b) < 0.6 * P(normal, nb) && r.measures.pr > normal.measures.pr && r.measures.qrs > nQ, `P ${f(P(normal, nb))} → ${f(P(r, b))} mV, QRS ${nQ} → ${r.measures.qrs} ms`); }
 { const r = run({ apd: 375 });
   check('Long QT', 'QTc over 470 ms', r.measures.qtc > 470, `${r.measures.qtc} ms`); }

@@ -17,7 +17,7 @@ export function renderAbout() {
 </ol>
 
 <h2>Does it reproduce the textbook?</h2>
-<p>An automated script (<code>tools/validate.mjs</code>) runs every scenario and checks the textbook signature using only the simulated signals. Current result: <b>${V.pass} of ${V.total} checks pass</b> (run ${V.generated}).</p>
+<p>An automated script (<code>tools/validate.mjs</code>) runs every scenario and checks the textbook signature using only the simulated signals. Current result: <b>${V.pass} of ${V.total} checks pass</b> (run ${V.generated}). Two checks were changed after the first run because the model did not do what I first claimed: anterior STEMI does not produce reciprocal ST depression in the inferior leads, and an old anterior scar shrinks the R waves in V3-V4 instead of removing them in V2. I rewrote those claims rather than tuning the model to pass, and the gaps are listed below.</p>
 <table><tr><th>Scenario</th><th>Textbook claim</th><th>Measured in the simulation</th><th></th></tr>${rows}</table>
 
 <h2>The two games</h2>
@@ -27,11 +27,12 @@ export function renderAbout() {
 <ul>
 <li>This is a teaching model, not a diagnostic tool, and it has not been tested on patients or compared with patient ECGs.</li>
 <li>The heart shape is made of ellipsoids and spheres, fibres are not modelled (conduction is the same in every direction), and the body is a uniform infinite medium with no lungs or torso boundary. Amplitudes are realistic in size but not exact.</li>
+<li>Amplitudes: the chest electrodes' distance from the heart is the one free amplitude setting (there is no torso); it was chosen so the healthy heart meets adult limits, which the checks above test. Even so, the Q waves of the old inferior infarct (about 1.4 mV in III) are deeper than in most patients.</li>
 <li>Some features are simplified or missing: the RBBB R′ in V1 is smaller than in most patients, atrial fibrillation and re-entry (which need a real reaction-diffusion model) are not included, and in the anterior STEMI the inferior leads stay flat instead of showing reciprocal depression.</li>
 <li>The rhythm strips (Wenckebach, Mobitz II, complete block, bigeminy) are built by placing simulated beats on a timeline.</li>
 </ul>
 
 <h2>Built with</h2>
-<p>Plain JavaScript modules, a Web Worker for the simulation, <a href="https://threejs.org">three.js</a> (MIT) for the 3D view, canvas for the ECG paper, Pretendard font. No server, no tracking; it runs fully in the browser. The idea of computing ECGs from a cell-level source model follows the long tradition of ECG simulators such as ECGSIM (van Oosterom and Oostendorp); all code here was written for GenHacks 2026. I built it with Claude Code (Anthropic) as an AI pair programmer: it wrote much of the code from my direction, and every model choice, tuning step and check is in the repository so you can verify it.</p>
+<p>Plain JavaScript modules, a Web Worker for the simulation, <a href="https://threejs.org">three.js</a> (MIT) for the 3D view, canvas for the ECG paper, Pretendard font. No server, no tracking; it runs fully in the browser. The idea of computing ECGs from a cell-level source model follows the long tradition of ECG simulators such as ECGSIM (van Oosterom and Oostendorp); all code here was written for GenHacks 2026. I built it with Claude Code (Anthropic) as an AI pair programmer: it wrote most of the code from my direction, and every model choice, tuning step and check is in the repository so you can verify it.</p>
 `;
 }

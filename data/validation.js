@@ -2,8 +2,8 @@
 export default {
  "generated": "2026-12-05",
  "cells": 10279,
- "pass": 34,
- "total": 34,
+ "pass": 36,
+ "total": 36,
  "checks": [
   {
    "scenario": "Healthy heart",
@@ -21,7 +21,7 @@ export default {
    "scenario": "Healthy heart",
    "claim": "QTc 350-450 ms",
    "pass": true,
-   "measured": "397 ms"
+   "measured": "403 ms"
   },
   {
    "scenario": "Healthy heart",
@@ -39,7 +39,19 @@ export default {
    "scenario": "Healthy heart",
    "claim": "QRS mostly negative in aVR and V1, positive in V6",
    "pass": true,
-   "measured": "aVR -15, V1 -40, V6 36 µV·s"
+   "measured": "aVR -15, V1 -23, V6 20 µV·s"
+  },
+  {
+   "scenario": "Healthy heart",
+   "claim": "Amplitudes in adult limits: S(V1)+R(V5) under 3.5 mV (no false LVH), R in II 0.5-2.0 mV, R in V5 0.8-2.6 mV",
+   "pass": true,
+   "measured": "S(V1)+R(V5) 2.98, R(II) 1.18, R(V5) 1.11 mV"
+  },
+  {
+   "scenario": "Healthy heart",
+   "claim": "Precordial T waves 0.1-1.0 mV",
+   "pass": true,
+   "measured": "tallest T in V2-V4 0.51 mV"
   },
   {
    "scenario": "Healthy heart",
@@ -51,7 +63,7 @@ export default {
    "scenario": "Healthy heart",
    "claim": "T upright in I, II, V4-V6 and inverted in aVR",
    "pass": true,
-   "measured": "T area II 50, aVR -43 µV·s"
+   "measured": "T area II 48, aVR -41 µV·s"
   },
   {
    "scenario": "1st-degree AV block",
@@ -99,13 +111,13 @@ export default {
    "scenario": "Left bundle branch block",
    "claim": "No septal q wave in V6",
    "pass": true,
-   "measured": "first 20 ms min -0.06 mV"
+   "measured": "first 20 ms min -0.04 mV"
   },
   {
    "scenario": "Left bundle branch block",
-   "claim": "T wave opposite to QRS in V6",
+   "claim": "ST-T in V6 discordant (opposite) to the QRS",
    "pass": true,
-   "measured": "ST in V6 -0.06 mV"
+   "measured": "QRS area 61, ST-T area -2 µV·s"
   },
   {
    "scenario": "Right bundle branch block",
@@ -117,7 +129,7 @@ export default {
    "scenario": "Right bundle branch block",
    "claim": "Late positive wave in V1 (R′) and late S in I",
    "pass": true,
-   "measured": "last 50 ms: V1 16, I -7 µV·s"
+   "measured": "last 50 ms: V1 10, I -7 µV·s"
   },
   {
    "scenario": "WPW (left lateral pathway)",
@@ -133,39 +145,39 @@ export default {
   },
   {
    "scenario": "Anterior STEMI",
-   "claim": "ST elevation of 0.1 mV or more (vs healthy) in V2-V4",
+   "claim": "ST elevation of 0.1 mV or more (vs healthy) in V2-V4, none over 1 mV",
    "pass": true,
-   "measured": "V2 +1.03, V3 +0.90, V4 +0.53 mV"
+   "measured": "V2 +0.44, V3 +0.38, V4 +0.22 mV"
   },
   {
    "scenario": "Anterior STEMI",
    "claim": "Inferior leads (II, III, aVF) stay under 0.1 mV of ST change",
    "pass": true,
-   "measured": "II -0.02, III 0.04, aVF 0.01 mV"
+   "measured": "II -0.01, III 0.03, aVF 0.01 mV"
   },
   {
    "scenario": "Inferior STEMI",
    "claim": "ST elevation in III and aVF",
    "pass": true,
-   "measured": "III +0.25, aVF +0.18 mV"
+   "measured": "III +0.17, aVF +0.12 mV"
   },
   {
    "scenario": "Inferior STEMI",
    "claim": "Reciprocal ST depression in aVL",
    "pass": true,
-   "measured": "aVL -0.21 mV"
+   "measured": "aVL -0.14 mV"
   },
   {
    "scenario": "Lateral STEMI",
    "claim": "ST elevation in I and aVL, depression in III",
    "pass": true,
-   "measured": "I +0.25, aVL +0.28, III -0.31 mV"
+   "measured": "I +0.18, aVL +0.19, III -0.21 mV"
   },
   {
    "scenario": "Old anterior infarct",
    "claim": "Poor R-wave progression: R in V3 and V4 under half of healthy",
    "pass": true,
-   "measured": "V3 R 0.65 vs 1.72, V4 R 0.27 vs 1.27 mV"
+   "measured": "V3 R 0.34 vs 1.03, V4 R 0.15 vs 0.77 mV"
   },
   {
    "scenario": "Old inferior infarct",
@@ -181,9 +193,9 @@ export default {
   },
   {
    "scenario": "Hyperkalaemia (K 7.8)",
-   "claim": "T wave in V3 taller than healthy by 30% or more",
+   "claim": "T wave in V3 at least 1.5x taller than healthy, and under 2 mV",
    "pass": true,
-   "measured": "0.67 → 2.60 mV"
+   "measured": "0.42 → 1.25 mV"
   },
   {
    "scenario": "Hyperkalaemia (K 7.8)",
@@ -195,19 +207,19 @@ export default {
    "scenario": "Long QT",
    "claim": "QTc over 470 ms",
    "pass": true,
-   "measured": "528 ms"
+   "measured": "535 ms"
   },
   {
    "scenario": "PVC from the RV outflow tract",
    "claim": "Left-bundle-like (V1 negative) with inferior axis (II, III, aVF positive)",
    "pass": true,
-   "measured": "V1 -227, aVF 37 µV·s"
+   "measured": "V1 -144, aVF 37 µV·s"
   },
   {
    "scenario": "PVC from the LV lateral wall",
    "claim": "Right-bundle-like (V1 positive), lead I negative",
    "pass": true,
-   "measured": "V1 224, I -45 µV·s"
+   "measured": "V1 140, I -45 µV·s"
   }
  ]
 };

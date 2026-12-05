@@ -20,7 +20,7 @@ export class Heart3D {
     let cx = 0, cy = 0, cz = 0; for (let c = 0; c < N; c++) { cx += geo.pos[c * 3]; cy += geo.pos[c * 3 + 1]; cz += geo.pos[c * 3 + 2]; }
     this.center = new THREE.Vector3(cx / N, cy / N, cz / N);
     this.center.y -= 18; this.center.x += 12;
-    this.camera.position.set(this.center.x - 60, this.center.y + 50, this.center.z + 300);
+    this.viewDir = new THREE.Vector3(-60, 50, 300); this.camera.position.copy(this.center).add(this.viewDir);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.target.copy(this.center); this.controls.enableDamping = true; this.controls.enablePan = false;
     this.controls.minDistance = 160; this.controls.maxDistance = 600;
@@ -54,7 +54,9 @@ export class Heart3D {
     this.state = null; this.mask = {}; this.resize();
   }
 
-  resize() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; this.renderer.setSize(w, h, false); this.renderer.domElement.style.width = w + 'px'; this.renderer.domElement.style.height = h + 'px'; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.render(); }
+  resize() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; this.renderer.setSize(w, h, false); this.renderer.domElement.style.width = w + 'px'; this.renderer.domElement.style.height = h + 'px'; this.camera.aspect = w / h;
+    if (!this._fitted || this._lastAspect !== this.camera.aspect) { const k = w / h < 1.15 ? Math.pow(1.15 / (w / h), 0.9) : 1; this.camera.position.copy(this.center).add(this.viewDir.clone().multiplyScalar(k)); this._fitted = true; this._lastAspect = this.camera.aspect; }
+    this.camera.updateProjectionMatrix(); this.render(); }
   setCut(on) { this.mesh.material.clippingPlanes = on ? [this.clip] : []; this.mesh.material.needsUpdate = true; this.render(); }
   setFocus(c, which = 1) { const m = which === 1 ? this.marker : this.marker2; if (c == null || c < 0) { m.visible = false; } else { const p = this.geo.pos; m.position.set(p[c * 3], p[c * 3 + 1], p[c * 3 + 2]); m.visible = true; } this.render(); }
   highlightLead(name) { for (const l of this.labels) { const on = l.lab.textContent === name; l.lab.classList.toggle('on', on); l.s.material.color.set(on ? '#3182f6' : '#8b95a1'); } this.render(); }

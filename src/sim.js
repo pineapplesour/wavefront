@@ -37,6 +37,11 @@ export const ELECTRODES = {
   V1: [XM - 24, -30, 112], V2: [XM + 24, -30, 114], V3: [XM + 64, -48, 110],
   V4: [XM + 100, -64, 100], V5: [XM + 145, -64, 64], V6: [XM + 172, -64, 12],
 };
+// The chest electrodes sit 1.3x further from the heart centre than the layout above. With no torso or lungs in the
+// model this distance is the one free amplitude knob; 1.3 brings a healthy heart inside adult limits
+// (S in V1 + R in V5 under 3.5 mV, R in V5-V6 0.8 to 2.6 mV), which tools/validate.mjs checks.
+const CHEST = 1.3, HC = [10, -30, 20];
+for (const k of ['V1', 'V2', 'V3', 'V4', 'V5', 'V6']) ELECTRODES[k] = ELECTRODES[k].map((x, i) => HC[i] + (x - HC[i]) * CHEST);
 export const ENAMES = Object.keys(ELECTRODES);
 export const LEADS = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
 

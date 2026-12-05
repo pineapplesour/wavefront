@@ -5,7 +5,7 @@ export const BASE = {
   rate: 72, // sinus rate, bpm
   avDelay: 95, // AV node + His delay, ms
   vAtria: 1.0, vMyo: 0.4, vPurk: 1.7, pmjIn: 18, // conduction velocities (mm/ms = m/s) and retrograde Purkinje entry delay
-  apd: 255, kr: 16, apdTrans: 30, apdCoupling: 0.25, apdRV: 14, // APD (ms), repolarisation width, endo-epi APD difference, activation-recovery coupling
+  apd: 255, kr: 16, apdTrans: 30, apdCoupling: 0.15, apdRV: 14, // APD (ms), repolarisation width, endo-epi APD difference, activation-recovery coupling
   lbb: true, rbb: true,
   atrialAmp: 1, rhythm: 'sinus', // sinus | wenckebach | mobitz2 | chb | bigeminy | trigeminy
   escape: 'junctional', escapeRate: 40,
@@ -59,7 +59,7 @@ function pathwayCells(cell, name) {
 
 function kEffects(K) {
   const s = Math.min(1, Math.max(0, (K - 5) / 3.2)), sev = Math.max(0, (K - 6.5) / 2);
-  return { kr: 1 - 0.6 * s, disp: 1 + 0.7 * s, apd: -55 * s, vMyo: 1 - 0.45 * Math.min(1, sev), atr: 1 - 0.85 * Math.min(1, Math.max(0, (K - 6) / 2.3)), av: 40 * Math.min(1, sev) };
+  return { kr: 1 - 0.6 * s, disp: 1 + 0.45 * s, apd: -55 * s, vMyo: 1 - 0.45 * Math.min(1, sev), atr: 1 - 0.85 * Math.min(1, Math.max(0, (K - 6) / 2.3)), av: 40 * Math.min(1, sev) };
 }
 
 // ---------------------------------------------------------------- one beat
@@ -103,7 +103,7 @@ function ventBeat(cell, cfg, kind, tHis, tA) {
     const rv = cell.type[c] === RV || cell.endoR[c];
     let apd = cfg.apd + ke.apd + (rv ? cfg.apdRV : 0) + ke.disp * ((rv ? 0.4 : 1) * cfg.apdTrans * (0.5 - cell.depth[c]) - cfg.apdCoupling * (t[c] - tmin));
     let amp = 105, off = 0;
-    if (isch && isch[c]) { apd -= 50; amp = 62; off = 30; }
+    if (isch && isch[c]) { apd -= 40; amp = 75; off = 20; }
     p.apd[c] = Math.max(90, apd); p.kr[c] = cfg.kr * ke.kr; p.amp[c] = amp; p.off[c] = off;
   }
   let W = cell.weights;

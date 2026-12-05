@@ -24,7 +24,7 @@
 <main>
   <section class="hero" id="hero">
     <h1>Break a heart. <span>Watch the ECG change.</span></h1>
-    <p>Every cell of this 3D heart is simulated. Pick something to break, and the 12-lead ECG below is computed from the electrical wave you see, not looked up from a picture.</p>
+    <p>Each of the 10,000 cells in this 3D heart gets its own activation time and action potential. Pick something to break, and the 12-lead ECG below is computed from the electrical wave you see, not looked up from a picture.</p>
   </section>
 
   <div class="layout">
@@ -46,7 +46,7 @@
 
     <!-- right: live trace + measures -->
     <section class="card livecard">
-      <div class="cardhead"><div><div class="eyebrow">One beat, drawn as the wave spreads</div><div class="hint">Tap a lead name below to follow it (and see its electrode).</div></div></div>
+      <div class="cardhead"><div><div class="eyebrow">One beat, drawn as the wave spreads</div><div class="hint">Tap a lead name below to follow it (and see its electrode).</div></div><label class="switch" id="cmpWrap"><input type="checkbox" id="cmp" checked><span>Healthy <i class="dash"></i></span></label></div>
       <canvas id="live" class="live"></canvas>
       <div class="chips" id="leadChips"></div>
       <div class="measures" id="measures"></div>
