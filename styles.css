@@ -94,3 +94,4 @@ footer{color:var(--g500);font-size:13px;text-align:center;padding:20px 0}footer 
 .predictbar{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--b50)}
 body.predict #live,body.predict #ecg12,body.predict #measures,body.predict .explain .hideable,body.predict #leadChips{filter:blur(12px);pointer-events:none;user-select:none}
 @media (max-width:520px){.predictbar{flex-direction:column;align-items:stretch}}
+.predictbar[hidden]{display:none}
