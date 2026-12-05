@@ -37,7 +37,7 @@ export const SCENARIOS = [
 
   { id: 'antstemi', group: 'muscle', name: 'Front wall attack', sub: 'Anterior STEMI (LAD artery)', emoji: '🚨', cfg: { ischemia: 'LAD' },
     did: 'The region fed by the LAD artery is starved of oxygen: its resting voltage rises (about -65 mV instead of -85 mV), its plateau is lower and its action potential shorter.',
-    see: 'Between injured and healthy muscle a current flows during the ST segment. Leads facing the front wall (V1 to V4) show ST elevation. In this model the inferior leads stay close to flat; in real patients they often dip (reciprocal change).' },
+    see: 'Between injured and healthy muscle a current flows during the ST segment. Leads facing the front wall (V2 to V4 here; V1 to V4 in many patients) show ST elevation. In this model the inferior leads stay close to flat; in real patients they often dip (reciprocal change).' },
   { id: 'infstemi', group: 'muscle', name: 'Bottom wall attack', sub: 'Inferior STEMI (RCA artery)', emoji: '🚨', cfg: { ischemia: 'RCA' },
     did: 'The RCA territory (inferior and back wall, plus part of the right ventricle) is ischaemic.',
     see: 'ST elevation in III and aVF, ST depression in aVL and in the front chest leads, which look at the back wall from the opposite side.' },

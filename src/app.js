@@ -246,12 +246,12 @@ async function paceGuess(c, type) {
   drawBeatGrid($('#paceEcg'), P.tleads, L);
   S.result = { vent: { t: r.t, apd: r.apd, kr: r.kr, amp: r.amp }, atria: null, showKind: 'ect', showT0: 40, leadsObj: Object.fromEntries(LEADS.map((k) => { const a = new Float32Array(1000); a.set(L[k], 40); return [k, a]; })), cfg: {} };
   const ghost = Object.fromEntries(LEADS.map((k) => { const a = new Float32Array(1000); a.set(P.tleads[k].subarray(0, 600), 40); return [k, a]; }));
-  showBeat(S.result, { title: `Guess ${P.guesses.length}: ${pct}% match${pct < 0 ? ' (opposite shape)' : ''}`, ghost, focusText: 'Your guess, simulated. Black = your beat, red = the mystery beat.' });
+  showBeat(S.result, { title: `Guess ${P.guesses.length}: ${pct}% match${pct <= -30 ? ' (opposite shape)' : ''}`, ghost, focusText: 'Your guess, simulated. Black = your beat, red = the mystery beat.' });
   S.t = -40; S.playing = true;
   const best = Math.max(...P.guesses.map((g) => g.pct));
   $('#paceScore').textContent = best + '%';
-  $('#paceMsg').innerHTML = pct >= 95 ? '<b style="color:#03b26c">Excellent match.</b> At this level a real pace map would point to the ablation target.' : pct >= 85 ? 'Close. Fine-tune by a centimetre or two.' : pct >= 60 ? 'Same neighbourhood? Compare V1 and the inferior leads.' : pct < 0 ? 'Opposite shape: your beat points the other way in most leads. Try the other ventricle or the other end of the heart.' : 'Far off. Check whether V1 is positive (left ventricle) or negative (right).';
   const sgn = (L2, k) => { let a = 0; for (let i = 0; i < 160; i++) a += L2[k][i]; return a > 0; };
+  $('#paceMsg').innerHTML = pct >= 95 ? '<b style="color:#03b26c">Excellent match.</b> At this level a real pace map would point to the ablation target.' : pct >= 85 ? 'Close. Fine-tune by a centimetre or two.' : pct >= 60 ? 'Same neighbourhood? Compare V1 and the inferior leads.' : pct <= -30 ? 'Opposite shape: your beat points the other way in most leads. Try the other ventricle or the other end of the heart.' : ['V1', 'aVF', 'I'].every((k) => sgn(L, k) === sgn(P.tleads, k)) ? 'V1, aVF and I point the same way, but the shapes differ. Try moving a few centimetres along the same wall.' : 'Far off. Check whether V1 is positive (left ventricle) or negative (right).';
   const agree = ['V1', 'aVF', 'I'].map((k) => `${k} ${sgn(L, k) === sgn(P.tleads, k) ? '✓' : '✗'}`).join(' · ');
   P.guesses[P.guesses.length - 1].agree = agree;
   $('#guesses').innerHTML = P.guesses.map((g) => `<li>${g.pct}% match <span class="hint">(${g.agree})</span>${P.revealed ? ` · ${Math.round(g.d)} mm away` : ''}</li>`).join('');
