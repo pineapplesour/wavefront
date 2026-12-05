@@ -2,7 +2,7 @@ import { Heart3D } from './heart3d.js';
 import { draw12, drawLive, drawBeatGrid, LEADS } from './ecg.js';
 import { SCENARIOS, GROUPS, NORMALS } from './scenarios.js';
 import { BASE } from './model.js';
-import { renderAbout } from './about.js';
+import { renderAbout, drawAbout } from './about.js';
 
 const $ = (s) => document.querySelector(s);
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -45,6 +45,7 @@ function go(view) {
   if (view === 'pace') newPace();
   if (view === 'name' && !Q.cur) newQuiz();
   if (view === 'explore') select(S.scn, true);
+  if (view === 'about') requestAnimationFrame(() => drawAbout($('#about')));
 }
 
 // ---------------------------------------------------------------- explore
@@ -226,7 +227,7 @@ async function paceGuess(c, type) {
   if (type >= 3) { toast('Extra beats in this game start in the ventricles.'); return; }
   if (!P.tleads) return;
   const r = await call('pace', { c, target: LEADS.map((k) => P.tleads[k]) });
-  const L = toObj(r.leads), pct = Math.max(0, Math.round(r.match * 100));
+  const L = toObj(r.leads), pct = Math.round(r.match * 100); // mean correlation over 12 leads, -100..100
   const d = dist(c, P.target); P.guesses.push({ c, pct, d });
   heart.setFocus(c);
   drawBeatGrid($('#paceEcg'), P.tleads, L);
@@ -237,11 +238,14 @@ async function paceGuess(c, type) {
   const best = Math.max(...P.guesses.map((g) => g.pct));
   $('#paceScore').textContent = best + '%';
   $('#paceMsg').innerHTML = pct >= 95 ? '<b style="color:#03b26c">Excellent match.</b> At this level a real pace map would point to the ablation target.' : pct >= 85 ? 'Close. Fine-tune by a centimetre or two.' : pct >= 60 ? 'Same neighbourhood? Compare V1 and the inferior leads.' : 'Far off. Check whether V1 is positive (left ventricle) or negative (right).';
-  $('#guesses').innerHTML = P.guesses.map((g, i) => `<li>${g.pct}% match${P.revealed ? ` · ${Math.round(g.d)} mm away` : ''}</li>`).join('');
+  const sgn = (L2, k) => { let a = 0; for (let i = 0; i < 160; i++) a += L2[k][i]; return a > 0; };
+  const agree = ['V1', 'aVF', 'I'].map((k) => `${k} ${sgn(L, k) === sgn(P.tleads, k) ? '✓' : '✗'}`).join(' · ');
+  P.guesses[P.guesses.length - 1].agree = agree;
+  $('#guesses').innerHTML = P.guesses.map((g) => `<li>${g.pct}% match <span class="hint">(${g.agree})</span>${P.revealed ? ` · ${Math.round(g.d)} mm away` : ''}</li>`).join('');
 }
 function dist(a, b) { const p = geo.pos; return Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]); }
 $('#newPace').addEventListener('click', () => newPace());
-$('#paceReveal').addEventListener('click', () => { P.revealed = true; heart.setFocus(P.target, 2); $('#paceMsg').innerHTML = 'The green dot is where the mystery beat started.' + (P.guesses.length ? ` Your closest guess was ${Math.round(Math.min(...P.guesses.map((g) => g.d)))} mm away.` : ''); $('#guesses').innerHTML = P.guesses.map((g) => `<li>${g.pct}% match · ${Math.round(g.d)} mm away</li>`).join(''); });
+$('#paceReveal').addEventListener('click', () => { P.revealed = true; heart.setFocus(P.target, 2); $('#paceMsg').innerHTML = 'The green dot is where the mystery beat started.' + (P.guesses.length ? ` Your closest guess was ${Math.round(Math.min(...P.guesses.map((g) => g.d)))} mm away.` : ''); $('#guesses').innerHTML = P.guesses.map((g) => `<li>${g.pct}% match <span class="hint">(${g.agree})</span> · ${Math.round(g.d)} mm away</li>`).join(''); });
 $('#paceHint').addEventListener('click', () => {
   const area = (k, a = 0, b = 160) => { let s = 0; for (let i = a; i < b; i++) s += P.tleads[k][i]; return s; };
   const lv = area('V1') > 0, sup = area('aVF') > 0, lat = area('I') < 0;

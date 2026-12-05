@@ -12,6 +12,7 @@ with sync_playwright() as p:
         pg = b.new_page(viewport=vp, device_scale_factor=1)
         pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.add_init_script("addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.nav{position:relative!important}'; document.head.appendChild(st); })")
         pg.goto(BASE); pg.wait_for_selector('#measures .m', timeout=30000); pg.wait_for_timeout(2500)
         pg.screenshot(path=f'{OUT}/{name}-1-home.png', full_page=True)
         for sid in ['lbbb', 'antstemi', 'hyperk', 'wpw']:

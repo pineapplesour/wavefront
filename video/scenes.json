@@ -33,7 +33,7 @@
  },
  {
   "id": "how",
-  "say": "Under the hood: a voxel heart, a shortest-path wave solver, an action potential for every cell, and a dipole sum at each electrode. A script checks every scenario against its textbook signature and against normal adult amplitudes. All thirty-six checks pass, and the limits are written down."
+  "say": "Under the hood: a voxel heart, a shortest-path wave solver, an action potential for every cell, and a dipole sum at each electrode. Thirty-six textbook checks pass. I also compared the beats with real patient ECGs from the PTB-XL database: breaking the heart moves the ECG towards the real disease in five of seven conditions, and the misses are written down."
  },
  {
   "id": "close",

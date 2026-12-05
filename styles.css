@@ -88,3 +88,5 @@ footer{color:var(--g500);font-size:13px;text-align:center;padding:20px 0}footer 
 .share{margin-top:4px}
 .card{min-width:0}.heart canvas{max-width:100%}
 .player input[type=range]{min-width:0;width:100%}.player{min-width:0}
+.ptbgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ptbgrid figure{margin:0}.ptb{width:100%;display:block;border-radius:10px}.ptbgrid figcaption{font-size:13px;color:var(--g600);margin-top:4px}
+@media (max-width:640px){.ptbgrid{grid-template-columns:minmax(0,1fr)}}

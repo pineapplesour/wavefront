@@ -1,5 +1,8 @@
 // "How it works" page. Validation results come from tools/validate.mjs (data/validation.json), embedded at build time below.
 import V from '../data/validation.js';
+import X from '../data/ptbxl.js';
+
+const NAMES = { normal: 'Healthy heart', lbbb: 'Left bundle branch block', rbbb: 'Right bundle branch block', wpw: 'WPW', antstemi: 'Anterior STEMI', infstemi: 'Inferior STEMI', oldant: 'Old anterior infarct', oldinf: 'Old inferior infarct' };
 
 export function renderAbout() {
   const rows = V.checks.map((c) => `<tr><td>${c.scenario}</td><td>${c.claim}</td><td>${c.measured}</td><td class="${c.pass ? 'pass' : 'fail'}">${c.pass ? 'PASS' : 'FAIL'}</td></tr>`).join('');
@@ -20,6 +23,13 @@ export function renderAbout() {
 <p>An automated script (<code>tools/validate.mjs</code>) runs every scenario and checks the textbook signature using only the simulated signals. Current result: <b>${V.pass} of ${V.total} checks pass</b> (run ${V.generated}). Two checks were changed after the first run because the model did not do what I first claimed: anterior STEMI does not produce reciprocal ST depression in the inferior leads, and an old anterior scar shrinks the R waves in V3-V4 instead of removing them in V2. I rewrote those claims rather than tuning the model to pass, and the gaps are listed below.</p>
 <table><tr><th>Scenario</th><th>Textbook claim</th><th>Measured in the simulation</th><th></th></tr>${rows}</table>
 
+<h2>Compared with real patients</h2>
+<p>Textbook checks are criteria I wrote myself, so I also compared the simulated beats with real ECGs from <b>PTB-XL</b> (PhysioNet; Wagner et al., <i>Scientific Data</i> 2020; CC BY 4.0). For each condition, up to 40 human-validated records were reduced to a median beat, and the class template is the median of those beats. The simulated beat is compared with every class template using the mean correlation of the 12 leads from 150 ms before to 450 ms after the QRS peak. Script: <code>tools/ptbxl_compare.py</code>.</p>
+<p>The honest result is mixed. Breaking the heart moves the simulated ECG <b>towards</b> the real disease in <b>${X.moves_towards} of ${Object.keys(X.classes).length - 1}</b> conditions (the broken heart correlates better with the real disease than the healthy model does). But only <b>${X.own_closest} of ${Object.keys(X.classes).length}</b> simulated conditions are closer to their own real class than to every other class, and even the healthy heart reaches only r = ${X.classes.normal.r_own.toFixed(2)} against real normal ECGs: the simulated QRS is narrower and spikier and the T waves in the limb leads are taller than in patients. The WPW records in PTB-XL mix pathway locations while the model uses one left lateral pathway, and real old anterior infarcts lose their R waves in V1-V3 where the model only shrinks them in V3-V4.</p>
+<table><tr><th>Simulated</th><th>Real PTB-XL class (records)</th><th>r with own class</th><th>r of healthy model with that class</th><th>Moves towards the disease?</th><th>Closest real class</th></tr>
+${Object.entries(X.classes).map(([k, c]) => `<tr><td>${NAMES[k]}</td><td>${c.label} (${c.records})</td><td>${c.r_own.toFixed(2)}</td><td>${k === 'normal' ? '-' : c.r_healthy_sim.toFixed(2)}</td><td class="${k === 'normal' ? '' : c.moves_towards ? 'pass' : 'fail'}">${k === 'normal' ? '-' : c.moves_towards ? 'yes' : 'no'}</td><td>${c.own_is_closest ? 'own class' : NAMES[c.closest] + ' (' + X.matrix[k][c.closest].toFixed(2) + ')'}</td></tr>`).join('')}</table>
+<div class="ptbgrid">${Object.keys(X.classes).map((k) => `<figure><canvas class="ptb" data-k="${k}"></canvas><figcaption>${NAMES[k]}: <span style="color:#f04452">real median</span> vs <span style="color:#191f28">simulated</span> (II, V1, V6)</figcaption></figure>`).join('')}</div>
+
 <h2>The two games</h2>
 <p><b>Find the origin</b> is pace mapping. A random spot in the ventricles fires an extra beat. You click where you think it started; your guess is simulated and its 12-lead QRS is compared with the mystery beat using the mean correlation across the 12 leads, the same kind of score cardiologists use when they pace the heart before an ablation. <b>Name that ECG</b> shows a 10-second ECG from a hidden scenario and four choices; after you answer, the heart shows you what broke.</p>
 
@@ -35,4 +45,22 @@ export function renderAbout() {
 <h2>Built with</h2>
 <p>Plain JavaScript modules, a Web Worker for the simulation, <a href="https://threejs.org">three.js</a> (MIT) for the 3D view, canvas for the ECG paper, Pretendard font. No server, no tracking; it runs fully in the browser. The idea of computing ECGs from a cell-level source model follows the long tradition of ECG simulators such as ECGSIM (van Oosterom and Oostendorp); all code here was written for GenHacks 2026. I built it with Claude Code (Anthropic) as an AI pair programmer: it wrote most of the code from my direction, and every model choice, tuning step and check is in the repository so you can verify it.</p>
 `;
+}
+
+// overlays: real class median (red) vs simulated (black), leads II, V1, V6, 100 Hz, -250..+450 ms
+export function drawAbout(root) {
+  for (const cv of root.querySelectorAll('canvas.ptb')) {
+    const b = X.beats[cv.dataset.k], dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth || 260, h = 150;
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#fff7f7'; c.fillRect(0, 0, w, h);
+    const leads = [1, 6, 11], cw = w / 3; let amax = 0.3;
+    for (const L of leads) for (const row of [...b.sim, ...b.real]) amax = Math.max(amax, Math.abs(row[L]));
+    leads.forEach((L, j) => {
+      for (const [src, col, lw] of [[b.real, 'rgba(240,68,82,.85)', 2.2], [b.sim, '#191f28', 1.4]]) {
+        c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
+        src.forEach((row, i) => { const x = j * cw + 6 + (i / (src.length - 1)) * (cw - 12), y = h * 0.55 - (row[L] / amax) * h * 0.4; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+      }
+      c.fillStyle = '#4e5968'; c.font = '700 12px Pretendard Variable, system-ui'; c.fillText(['II', 'V1', 'V6'][j], j * cw + 8, 16);
+    });
+  }
 }

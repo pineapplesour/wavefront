@@ -67,8 +67,9 @@ def act_pace(pg, w):
 def act_quiz(pg, w):
     scroll_to(pg, '#quizEcg', 150); w(4000); pg.click('.choice[data-id="' + pg.evaluate('__wf.quiz.cur.id') + '"]'); w(2000); pg.evaluate('window.scrollTo({top: 0, behavior: "smooth"})')
 def act_how(pg, w):
-    w(2500); scroll_to(pg, '#about h2:nth-of-type(2)', 80); w(5000); scroll_to(pg, '#about table', 90)
-    for _ in range(4): w(1100); pg.mouse.wheel(0, 140)
+    w(2500); scroll_to(pg, '#about h2:nth-of-type(2)', 80); w(4500); scroll_to(pg, '#about table', 90); w(3000)
+    pg.evaluate("() => { const h = [...document.querySelectorAll('#about h2')].find(e => e.textContent.includes('real patients')); window.scrollTo({top: h.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth'}) }"); w(4500)
+    scroll_to(pg, '.ptbgrid', 90)
 def act_close(pg, w):
     w(1500); pg.evaluate("__wf.S.t = -40")
 

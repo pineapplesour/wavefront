@@ -77,7 +77,7 @@
         <div><div class="eyebrow">Mystery beat (red) vs your last guess (black)</div><canvas id="paceEcg" class="paceEcg"></canvas></div>
         <div class="pacepanel">
           <div class="bignum" id="paceScore">-</div>
-          <div class="hint" id="paceMsg">Make a guess on the heart above.</div>
+          <div class="hint" id="paceMsg">Make a guess on the heart above.</div><div class="hint">Match = mean correlation of the 12 leads during the QRS (100% = identical shape, 0% = unrelated, negative = opposite). ✓/✗ = does your beat point the same way as the mystery beat in V1, aVF and I?</div>
           <ol class="guesses" id="guesses"></ol>
           <div class="row"><button class="ghostbtn" id="paceHint">Give me a hint</button><button class="ghostbtn" id="paceReveal">Show the answer</button></div>
           <div class="note">Electrophysiologists do this for real. Before burning away the spot that causes extra beats, they pace the heart from candidate spots and compare the 12-lead shape with the patient's beat. This is called <b>pace mapping</b>.</div>

@@ -33,6 +33,8 @@ The simulation runs in a Web Worker (`src/worker.js`); the 3D view uses three.js
 
 `tools/validate.mjs` runs every scenario and checks the textbook signature using only the simulated signals (PR, QRS width, axis, R-wave progression, ST shifts, Q waves, T-wave height, delta wave, PVC morphology by origin). **36 of 36 checks pass** (including adult amplitude limits for the healthy heart); the table with measured values is on the site's *How it works* page and in `data/validation.json`.
 
+**Compared with real patients (PTB-XL, PhysioNet, CC BY 4.0):** `tools/ptbxl_compare.py` builds median beats from up to 40 human-validated records per condition and correlates them with the simulated beats. Breaking the heart moves the ECG towards the real disease in 5 of 7 conditions, but only 3 of 8 simulated conditions are closer to their own real class than to every other class, and the healthy heart reaches r = 0.65 against real normal ECGs. Full table on the *How it works* page. (PTB-XL files are downloaded to a cache folder you choose; they are not in this repository.)
+
 ```bash
 npm test                       # unit tests + all validation checks (Node 18+)
 node tools/validate.mjs        # print the validation table
