@@ -33,7 +33,7 @@ export const SCENARIOS = [
     see: 'A wide QRS with a late positive wave in V1 (the late right ventricle, moving towards V1) and a slurred S wave in I and V6.' },
   { id: 'wpw', group: 'cond', name: 'Extra wire', sub: 'Wolff-Parkinson-White (left lateral pathway)', emoji: '⚡', cfg: { pathway: 'leftLateral' },
     did: 'A second wire (accessory pathway) joins the left atrium to the left ventricle, skipping the AV node delay. The beat enters the ventricle early through ordinary muscle, then the normal route catches up.',
-    see: 'A short PR interval, a slurred start of the QRS (the delta wave) and a wider QRS. With a left lateral pathway the delta wave is negative in I and aVL and V1 is positive.' },
+    see: 'A short PR interval, a slurred start of the QRS (the delta wave) and a wider QRS. With a left lateral pathway the delta wave is negative in I and aVL and V1 is positive. (Real WPW pathways sit in many places, so real ECGs vary more than this one.)' },
 
   { id: 'antstemi', group: 'muscle', name: 'Front wall attack', sub: 'Anterior STEMI (LAD artery)', emoji: '🚨', cfg: { ischemia: 'LAD' },
     did: 'The region fed by the LAD artery is starved of oxygen: its resting voltage rises (about -65 mV instead of -85 mV), its plateau is lower and its action potential shorter.',

@@ -95,3 +95,7 @@ footer{color:var(--g500);font-size:13px;text-align:center;padding:20px 0}footer 
 body.predict #live,body.predict #ecg12,body.predict #measures,body.predict .explain .hideable,body.predict #leadChips{filter:blur(12px);pointer-events:none;user-select:none}
 @media (max-width:520px){.predictbar{flex-direction:column;align-items:stretch}}
 .predictbar[hidden]{display:none}
+.tab .short{display:none}@media (max-width:520px){.tab .long{display:none}.tab .short{display:inline}}
+.predictbar textarea{width:100%;margin-top:8px;border:0;border-radius:12px;background:#fff;padding:10px 12px;font:inherit;font-size:14.5px;min-height:64px;resize:vertical}
+.mypred{background:var(--b50);border-radius:14px;padding:10px 14px;font-size:14.5px;color:var(--g800);margin-top:10px;white-space:pre-wrap}
+.predictbar>div{flex:1;min-width:0}

@@ -57,7 +57,7 @@ function buildScenarioList() {
     for (const s of SCENARIOS.filter((x) => x.group === g.id)) {
       const b = document.createElement('button'); b.className = 'scn'; b.dataset.id = s.id;
       b.innerHTML = `<span class="ic">${s.emoji}</span><span><div class="t">${s.name}</div>${s.sub ? `<div class="s">${s.sub}</div>` : ''}</span>`;
-      b.addEventListener('click', () => { S.tweak = {}; setPredict(false); select(s); });
+      b.addEventListener('click', () => { S.tweak = {}; setPredict(false); showPrediction(''); select(s); });
       d.appendChild(b);
     }
     el.appendChild(d);
@@ -152,13 +152,14 @@ function readLink(hash) {
   if (q.has('f') && Number.isInteger(+q.get('f')) && +q.get('f') >= 0 && +q.get('f') < geo.N && geo.type[+q.get('f')] <= 2) S.focus = +q.get('f');
   S.scn = scn; if (q.get('mode') === 'predict') setPredict(true); return true;
 }
+function showPrediction(t) { let p = $('#myPred'); if (!t) { if (p) p.remove(); return; } if (!p) { p = document.createElement('div'); p.id = 'myPred'; p.className = 'mypred'; $('#measures').after(p); } p.textContent = 'Your prediction: ' + t; }
 // "predict the ECG" exercise: the heart and what was changed stay visible, every ECG view is blurred until the student reveals it
 function setPredict(on) {
   document.body.classList.toggle('predict', on); let b = $('#predictBar');
   if (on && !b) {
     b = document.createElement('section'); b.id = 'predictBar'; b.className = 'card predictbar';
-    b.innerHTML = '<div><div class="eyebrow">Exercise: predict the ECG</div><div class="hint">Read what was changed in this heart and watch the wave spread. Before you look: what will V1, V6 and the rhythm strip show? Write it down, then reveal.</div></div><button class="btn" id="predictShow">Show the ECG</button>';
-    $('#hero').after(b); $('#predictShow').addEventListener('click', () => { setPredict(false); toast('Compare the ECG with your prediction.'); });
+    b.innerHTML = '<div><div class="eyebrow">Exercise: predict the ECG</div><div class="hint">Read what was changed in this heart and watch the wave spread. Before you look: what will V1, V6 and the rhythm strip show? Write it down, then reveal.</div><textarea id="predictText" placeholder="My prediction: QRS width, V1 and V6, ST and T waves, rhythm"></textarea></div><button class="btn" id="predictShow">Show the ECG</button>';
+    $('#hero').after(b); $('#predictShow').addEventListener('click', () => { const t = $('#predictText').value.trim(); setPredict(false); showPrediction(t); toast('Compare the ECG with your prediction.'); });
   }
   if (b) b.hidden = !on;
 }

@@ -1,7 +1,7 @@
 [
  {
   "id": "intro",
-  "say": "A student sees this in an exam: a wide QRS and a broad R wave in V6. She was told to memorise it. Before training, medical students read ECGs right only about four times in ten. Wavefront lets you cause the pattern instead. Break a heart, and watch where each shape comes from, computed from about ten thousand model heart cells in your browser."
+  "say": "A student sees this in an exam: a wide QRS and a broad R wave in V6. She was told to memorise it. Before training, medical students read ECGs right only about four times in ten. Wavefront lets you cause the pattern instead. Break a heart, and watch where each shape comes from, each beat computed from about ten thousand model heart cells in your browser."
  },
  {
   "id": "normal",
@@ -25,7 +25,7 @@
  },
  {
   "id": "pace",
-  "say": "That is the idea behind Find the origin. A mystery beat starts somewhere. You click a guess, the guess is simulated, and its twelve leads are scored against the mystery beat. Cardiologists do this for real, called pace mapping, before they ablate the spot that causes extra beats."
+  "say": "That is the idea behind Find the origin. A mystery beat starts somewhere. You click a guess, the guess is simulated, and its twelve leads are scored against the mystery beat. Heart rhythm specialists do a version of this, called pace mapping, before they ablate the spot that causes extra beats. This model is coarser, because it has no fibre direction."
  },
  {
   "id": "quiz",
