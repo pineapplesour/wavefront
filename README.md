@@ -43,7 +43,7 @@ python3 -m http.server 8000    # then open http://localhost:8000
 
 ## Limits
 
-Teaching model only, not a diagnostic tool, not compared with patient ECGs. Not yet tested with students. Idealised geometry, isotropic conduction (no fibre direction), no torso boundary or lungs. Chest electrode distance is the one free amplitude setting (set so the healthy heart meets adult limits); old inferior infarct Q waves are deeper than in most patients. RBBB's R′ in V1 is smaller than in most patients; anterior STEMI shows no reciprocal inferior ST depression; atrial fibrillation and re-entry are not modelled (they need a reaction-diffusion model). Rhythm strips are built by placing simulated beats on a timeline.
+Teaching model only, not a diagnostic tool; the PTB-XL comparison above is a shape check against median beats, not a clinical validation. Not yet tested with students. Idealised geometry, isotropic conduction (no fibre direction), no torso boundary or lungs. Chest electrode distance is the one free amplitude setting (set so the healthy heart meets adult limits); old inferior infarct Q waves are deeper than in most patients. RBBB's R′ in V1 is smaller than in most patients; anterior STEMI shows no reciprocal inferior ST depression; atrial fibrillation and re-entry are not modelled (they need a reaction-diffusion model). Rhythm strips are built by placing simulated beats on a timeline.
 
 ## Credits
 
