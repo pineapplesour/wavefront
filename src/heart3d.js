@@ -20,7 +20,7 @@ export class Heart3D {
     let cx = 0, cy = 0, cz = 0; for (let c = 0; c < N; c++) { cx += geo.pos[c * 3]; cy += geo.pos[c * 3 + 1]; cz += geo.pos[c * 3 + 2]; }
     this.center = new THREE.Vector3(cx / N, cy / N, cz / N);
     this.center.y -= 18; this.center.x += 12;
-    this.camera.position.set(this.center.x - 60, this.center.y + 50, this.center.z + 350);
+    this.camera.position.set(this.center.x - 60, this.center.y + 50, this.center.z + 300);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.target.copy(this.center); this.controls.enableDamping = true; this.controls.enablePan = false;
     this.controls.minDistance = 160; this.controls.maxDistance = 600;

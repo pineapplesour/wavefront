@@ -23,6 +23,7 @@ let geo, heart;
   // default extra-beat origin: right ventricular outflow tract (the most common place for benign PVCs)
   const rvot = await call('local', { q: [-20, 45, 5] }); S.defaultFocus = (await call('nearest', { p: rvot.p })).c;
   const apex = await call('local', { q: [6, 0, 66] }); S.apexFocus = (await call('nearest', { p: apex.p })).c;
+  const lat = await call('local', { q: [0, -33, 15] }); S.lvLat = (await call('nearest', { p: lat.p })).c;
   buildScenarioList(); buildChips(); buildTweak();
   $('#about').innerHTML = renderAbout();
   await select(SCENARIOS[0]);
@@ -187,9 +188,9 @@ async function onPick(c, type) {
 
 // ---------------------------------------------------------------- pace mapping game
 const P = { target: -1, tleads: null, guesses: [], revealed: false };
-async function newPace() {
+async function newPace(fixed) {
   const cand = []; for (let c = 0; c < geo.N; c++) if (geo.type[c] <= 2 && (geo.endo[c] || geo.epi[c])) cand.push(c);
-  P.target = cand[Math.floor(Math.random() * cand.length)]; P.guesses = []; P.revealed = false; P.tleads = null;
+  P.target = Number.isInteger(fixed) ? fixed : cand[Math.floor(Math.random() * cand.length)]; P.guesses = []; P.revealed = false; P.tleads = null;
   const r = await call('pace', { c: P.target }); P.tleads = toObj(r.leads);
   heart.setFocus(-1); heart.setFocus(-1, 2); heart.setState(null);
   S.beat = null; drawBeatGrid($('#paceEcg'), P.tleads, null);
@@ -216,7 +217,7 @@ async function paceGuess(c, type) {
   $('#guesses').innerHTML = P.guesses.map((g, i) => `<li>${g.pct}% match${P.revealed ? ` · ${Math.round(g.d)} mm away` : ''}</li>`).join('');
 }
 function dist(a, b) { const p = geo.pos; return Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]); }
-$('#newPace').addEventListener('click', newPace);
+$('#newPace').addEventListener('click', () => newPace());
 $('#paceReveal').addEventListener('click', () => { P.revealed = true; heart.setFocus(P.target, 2); $('#paceMsg').innerHTML = 'The green dot is where the mystery beat started.' + (P.guesses.length ? ` Your closest guess was ${Math.round(Math.min(...P.guesses.map((g) => g.d)))} mm away.` : ''); $('#guesses').innerHTML = P.guesses.map((g) => `<li>${g.pct}% match · ${Math.round(g.d)} mm away</li>`).join(''); });
 $('#paceHint').addEventListener('click', () => {
   const area = (k, a = 0, b = 160) => { let s = 0; for (let i = a; i < b; i++) s += P.tleads[k][i]; return s; };
@@ -254,5 +255,5 @@ $('#choices').addEventListener('click', (e) => {
 });
 
 // test hook (used by e2e/smoke.py and the demo recorder): screen position of a cell, and a direct pick
-window.__wf = { S, get geo() { return geo; }, get heart() { return heart; }, pickCell: (c) => onPick(c, geo.type[c]),
+window.__wf = { S, pace: P, quiz: Q, newPace, near: (c, lo, hi) => { for (let n = 0; n < geo.N; n++) if (geo.type[n] <= 2 && (geo.endo[n] || geo.epi[n])) { const d = dist(n, c); if (d >= lo && d <= hi) return n; } return c; }, get geo() { return geo; }, get heart() { return heart; }, pickCell: (c) => onPick(c, geo.type[c]),
   screenOf: (c) => { const r = heart.renderer.domElement.getBoundingClientRect(); const v = new heart.mesh.position.constructor(geo.pos[c * 3], geo.pos[c * 3 + 1], geo.pos[c * 3 + 2]).project(heart.camera); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]; } };
