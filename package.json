@@ -1,0 +1,1 @@
+{"name":"wavefront","private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs","validate":"node tools/validate.mjs data/validation.json"}}

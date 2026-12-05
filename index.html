@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wavefront - break a heart, watch the ECG change</title>
+<meta name="description" content="A 3D heart you can break in the browser. Block a bundle branch, starve a wall of oxygen or move an extra beat, and a physics model computes the 12-lead ECG you would record.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<header class="nav">
+  <div class="brand"><span class="logo">💗</span><b>Wavefront</b></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-view="explore">Break the heart</button>
+    <button class="tab" data-view="pace">Find the origin</button>
+    <button class="tab" data-view="name">Name that ECG</button>
+    <button class="tab" data-view="about">How it works</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <h1>Break a heart. <span>Watch the ECG change.</span></h1>
+    <p>Every cell of this 3D heart is simulated. Pick something to break, and the 12-lead ECG below is computed from the electrical wave you see, not looked up from a picture.</p>
+  </section>
+
+  <div class="layout">
+    <!-- left: heart -->
+    <section class="card heartcard">
+      <div class="cardhead">
+        <div><div class="eyebrow" id="heartTitle">Healthy heart</div><div class="hint" id="heartHint">Drag to rotate. Red = cells that just fired.</div></div>
+        <label class="switch"><input type="checkbox" id="cut"><span>Cut open</span></label>
+      </div>
+      <div id="heart" class="heart"><div class="loading" id="loading">Building 10,000 heart cells…</div></div>
+      <div class="player">
+        <button class="play" id="play" aria-label="Play or pause">❚❚</button>
+        <input type="range" id="scrub" min="0" max="700" value="0" step="1" aria-label="Time in the beat">
+        <span class="time" id="time">0 ms</span>
+        <select id="speed" aria-label="Playback speed"><option value="0.05">0.05×</option><option value="0.1" selected>0.1×</option><option value="0.25">0.25×</option><option value="1">1×</option></select>
+      </div>
+      <div class="legend"><i style="background:#cfd8e3"></i>resting <i style="background:#f04452"></i>firing <i style="background:#ffb4a8"></i>recovering <i style="background:#e3d9cf"></i>atria <i style="background:#b7a6e6"></i>no oxygen <i style="background:#5b6470"></i>scar</div>
+    </section>
+
+    <!-- right: live trace + measures -->
+    <section class="card livecard">
+      <div class="cardhead"><div><div class="eyebrow">One beat, drawn as the wave spreads</div><div class="hint">Tap a lead name below to follow it (and see its electrode).</div></div></div>
+      <canvas id="live" class="live"></canvas>
+      <div class="chips" id="leadChips"></div>
+      <div class="measures" id="measures"></div>
+    </section>
+  </div>
+
+  <!-- explore -->
+  <div class="view" data-view="explore">
+    <div class="layout2">
+      <section class="card breaks">
+        <h2>What do you want to break?</h2>
+        <div id="scenarioList"></div>
+      </section>
+      <section class="card explain" id="explain"></section>
+    </div>
+    <section class="card">
+      <div class="cardhead"><div><h2>12-lead ECG</h2><div class="hint" id="ecgHint">10 seconds, computed in your browser.</div></div><button class="ghostbtn" id="tweakBtn">Tweak the physics</button></div>
+      <div class="tweak" id="tweak" hidden></div>
+      <canvas id="ecg12" class="ecg12"></canvas>
+    </section>
+  </div>
+
+  <!-- pace mapping game -->
+  <div class="view" data-view="pace" hidden>
+    <section class="card">
+      <div class="cardhead"><div><h2>Find the origin</h2><div class="hint">A mystery extra beat started somewhere in the ventricles. Click the heart where you think it started. Each guess is simulated and compared with the mystery beat, lead by lead.</div></div><button class="btn" id="newPace">New mystery beat</button></div>
+      <div class="pacegrid">
+        <div><div class="eyebrow">Mystery beat (red) vs your last guess (black)</div><canvas id="paceEcg" class="paceEcg"></canvas></div>
+        <div class="pacepanel">
+          <div class="bignum" id="paceScore">-</div>
+          <div class="hint" id="paceMsg">Make a guess on the heart above.</div>
+          <ol class="guesses" id="guesses"></ol>
+          <div class="row"><button class="ghostbtn" id="paceHint">Give me a hint</button><button class="ghostbtn" id="paceReveal">Show the answer</button></div>
+          <div class="note">Electrophysiologists do this for real. Before burning away the spot that causes extra beats, they pace the heart from candidate spots and compare the 12-lead shape with the patient's beat. This is called <b>pace mapping</b>.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- name that ECG quiz -->
+  <div class="view" data-view="name" hidden>
+    <section class="card">
+      <div class="cardhead"><div><h2>Name that ECG</h2><div class="hint">Something in this heart is broken. Read the ECG, then pick what it is. After you answer, the heart above shows you why.</div></div><div class="bignum small" id="quizScore">0 / 0</div></div>
+      <canvas id="quizEcg" class="ecg12"></canvas>
+      <div class="choices" id="choices"></div>
+      <div class="quizfeedback" id="quizFeedback"></div>
+    </section>
+  </div>
+
+  <!-- about -->
+  <div class="view" data-view="about" hidden>
+    <section class="card prose" id="about"></section>
+  </div>
+  <footer>Wavefront is an educational model, not a diagnostic tool. Made by Hyeongbin Park, Yonsei University biomedical engineering, for GenHacks 2026. <a href="https://github.com/pineapplesour/wavefront">Source on GitHub</a></footer>
+</main>
+<div class="toast" id="toast"></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

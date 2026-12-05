@@ -1,0 +1,75 @@
+// The things you can break. Each scenario is a set of model parameters plus a short explanation of
+// what was changed in the heart and what that should do to the ECG.
+export const GROUPS = [
+  { id: 'base', title: 'Start here' },
+  { id: 'cond', title: 'Wiring (conduction system)' },
+  { id: 'muscle', title: 'Muscle (blocked coronary artery)' },
+  { id: 'ion', title: 'Ions and drugs' },
+  { id: 'ect', title: 'Extra beats' },
+];
+
+export const SCENARIOS = [
+  { id: 'normal', group: 'base', name: 'Healthy heart', emoji: '💗', cfg: {},
+    did: 'Nothing is broken. The sinus node fires 72 times a minute, the AV node holds each beat for about a tenth of a second, and the Purkinje fibres spread it over the inside of both ventricles almost at once.',
+    see: 'A P wave before every QRS, a narrow QRS (the ventricles are activated in well under a tenth of a second), and T waves pointing the same way as the QRS in most leads.' },
+
+  { id: 'avb1', group: 'cond', name: 'Slow AV node', sub: '1st-degree AV block', emoji: '🐢', cfg: { avDelay: 220 },
+    did: 'The AV node delay was raised from 95 ms to 220 ms. Every beat still gets through, just late.',
+    see: 'The PR interval is longer than 200 ms. Nothing else changes, because the ventricles are activated the normal way once the beat arrives.' },
+  { id: 'wenck', group: 'cond', name: 'Tiring AV node', sub: '2nd-degree, Mobitz I (Wenckebach)', emoji: '😮‍💨', cfg: { rhythm: 'wenckebach' },
+    did: 'The AV node gets slower with each beat (extra delay 0, 110, 160 ms), then lets one beat fail, then recovers.',
+    see: 'PR gets longer beat after beat until a P wave stands alone with no QRS after it. Then the cycle repeats.' },
+  { id: 'mobitz2', group: 'cond', name: 'Sudden dropped beats', sub: '2nd-degree, Mobitz II', emoji: '⛔', cfg: { rhythm: 'mobitz2' },
+    did: 'The PR delay stays fixed, but every third atrial beat is blocked below the AV node.',
+    see: 'A constant PR interval, then a P wave with no QRS. Unlike Wenckebach there is no warning.' },
+  { id: 'chb', group: 'cond', name: 'Cut wire', sub: '3rd-degree (complete) heart block', emoji: '✂️', cfg: { rhythm: 'chb', escape: 'junctional', escapeRate: 40 },
+    did: 'No atrial beat reaches the ventricles. A backup pacemaker in the AV junction fires on its own at 40 per minute.',
+    see: 'P waves march at 72 per minute and QRS complexes at 40 per minute, with no fixed relation between them. The QRS stays narrow because the backup beat still uses the bundle branches.' },
+  { id: 'lbbb', group: 'cond', name: 'Left bundle cut', sub: 'Left bundle branch block', emoji: '⬅️', cfg: { lbb: false },
+    did: 'The left bundle branch is blocked. The left ventricle must now be activated from the right side, through the septum and muscle at about 0.4 m/s instead of Purkinje fibres at 1.7 m/s.',
+    see: 'A wide QRS (120 ms or more), broad notched R waves in I and V6, deep wide S waves in V1, and T waves pointing opposite to the QRS.' },
+  { id: 'rbbb', group: 'cond', name: 'Right bundle cut', sub: 'Right bundle branch block', emoji: '➡️', cfg: { rbb: false },
+    did: 'The right bundle branch is blocked. The left ventricle starts on time; the right ventricle is reached late through the septum.',
+    see: 'A wide QRS with a late positive wave in V1 (the late right ventricle, moving towards V1) and a slurred S wave in I and V6.' },
+  { id: 'wpw', group: 'cond', name: 'Extra wire', sub: 'Wolff-Parkinson-White (left lateral pathway)', emoji: '⚡', cfg: { pathway: 'leftLateral' },
+    did: 'A second wire (accessory pathway) joins the left atrium to the left ventricle, skipping the AV node delay. The beat enters the ventricle early through ordinary muscle, then the normal route catches up.',
+    see: 'A short PR interval, a slurred start of the QRS (the delta wave) and a wider QRS. With a left lateral pathway the delta wave is negative in I and aVL and V1 is positive.' },
+
+  { id: 'antstemi', group: 'muscle', name: 'Front wall attack', sub: 'Anterior STEMI (LAD artery)', emoji: '🚨', cfg: { ischemia: 'LAD' },
+    did: 'The region fed by the LAD artery is starved of oxygen: its resting voltage rises (about -55 mV instead of -85 mV), its plateau is lower and its action potential shorter.',
+    see: 'Between injured and healthy muscle a current flows during the ST segment. Leads facing the front wall (V1 to V4) show ST elevation. In this model the inferior leads stay close to flat; in real patients they often dip (reciprocal change).' },
+  { id: 'infstemi', group: 'muscle', name: 'Bottom wall attack', sub: 'Inferior STEMI (RCA artery)', emoji: '🚨', cfg: { ischemia: 'RCA' },
+    did: 'The RCA territory (inferior and back wall, plus part of the right ventricle) is ischaemic.',
+    see: 'ST elevation in III and aVF, ST depression in aVL and in the front chest leads, which look at the back wall from the opposite side.' },
+  { id: 'latstemi', group: 'muscle', name: 'Side wall attack', sub: 'Lateral STEMI (circumflex artery)', emoji: '🚨', cfg: { ischemia: 'LCx' },
+    did: 'The side (lateral) wall of the left ventricle, fed by the circumflex artery, is ischaemic.',
+    see: 'ST elevation in I and aVL, mirror-image ST depression in III.' },
+  { id: 'oldant', group: 'muscle', name: 'Old front wall scar', sub: 'Healed anterior infarct', emoji: '🩹', cfg: { scar: 'LAD' },
+    did: 'The LAD territory is replaced by scar. Scar has no cell membranes, so it makes no current at all.',
+    see: 'The leads over the scar look through a "window" into the inside of the heart, where activation runs away from them. R waves shrink across V2 to V4 instead of growing (poor R-wave progression).' },
+  { id: 'oldinf', group: 'muscle', name: 'Old bottom wall scar', sub: 'Healed inferior infarct', emoji: '🩹', cfg: { scar: 'RCA' },
+    did: 'The inferior wall is scar.',
+    see: 'Pathological Q waves in III and aVF, and the QRS axis swings to the left.' },
+
+  { id: 'hyperk', group: 'ion', name: 'Too much potassium', sub: 'Hyperkalaemia, K+ 7.8 mmol/L', emoji: '🍌', cfg: { K: 7.8 },
+    did: 'High potassium speeds up repolarisation (shorter, steeper end of the action potential), slows conduction and weakens the atria.',
+    see: 'Tall, narrow, peaked T waves, a flatter and wider P wave, a longer PR and a wider QRS. Drag the potassium slider to watch it get worse.' },
+  { id: 'lqt', group: 'ion', name: 'Slow reset', sub: 'Long QT (e.g. drug effect)', emoji: '⏳', cfg: { apd: 375 },
+    did: 'Every ventricular action potential lasts about 120 ms longer, as with some drugs or inherited channel problems.',
+    see: 'The QT interval and QTc become long (QTc over 470 to 480 ms is a warning sign for dangerous rhythms).' },
+
+  { id: 'pvc', group: 'ect', name: 'Extra beat from anywhere', sub: 'PVC, bigeminy - click the heart to move it', emoji: '👆', cfg: { rhythm: 'bigeminy' }, needsFocus: true,
+    did: 'Every second beat starts from a spot in the ventricle muscle instead of coming down the wiring. Click anywhere on the ventricles to move that spot.',
+    see: 'Wide, odd-looking beats that come early, with T waves opposite to their QRS. The shape tells you where they start: from the right ventricle V1 is negative, from the left ventricle V1 is positive, from high up (outflow tract) II, III and aVF are positive.' },
+  { id: 'vescape', group: 'ect', name: 'Cut wire, low backup', sub: 'Complete block with ventricular escape', emoji: '🪫', cfg: { rhythm: 'chb', escape: 'ventricular', escapeRate: 34 }, needsFocus: true,
+    did: 'Complete heart block, and the backup pacemaker is in the ventricle muscle (where you click) at 34 per minute.',
+    see: 'Slow, wide QRS complexes unrelated to the P waves. This is more dangerous than a junctional escape.' },
+];
+
+export const NORMALS = {
+  hr: { lo: 60, hi: 100, unit: 'bpm', name: 'Heart rate' },
+  pr: { lo: 120, hi: 200, unit: 'ms', name: 'PR' },
+  qrs: { lo: 60, hi: 110, unit: 'ms', name: 'QRS' },
+  qtc: { lo: 350, hi: 460, unit: 'ms', name: 'QTc' },
+  axis: { lo: -30, hi: 90, unit: '°', name: 'Axis' },
+};
