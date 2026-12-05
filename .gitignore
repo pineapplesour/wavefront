@@ -2,3 +2,10 @@ node_modules/
 .env*
 *.log
 /tmp/
+dist/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

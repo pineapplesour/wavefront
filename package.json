@@ -1,1 +1,14 @@
-{"name":"wavefront","private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs","validate":"node tools/validate.mjs data/validation.json"}}
+{
+  "name": "wavefront",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "validate": "node tools/validate.mjs data/validation.json",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}
