@@ -50,12 +50,12 @@ def act_stemi(pg, w):
     for l in ['V2', 'V3', 'V4']: pg.click(f'.chip[data-l={l}]'); w(250)
     pg.evaluate("__wf.S.t = 120"); w(7000); scroll_to(pg, '#ecg12', 120)
 def act_potassium(pg, w):
-    pg.click('#tweakBtn'); w(200); scroll_to(pg, '#tweakBtn', 90); w(1300)
-    for k in [4.2, 4.8, 5.4, 6.0, 6.6, 7.2, 7.8, 8.4, 8.8]:
+    pg.click('#tweakBtn'); w(100); scroll_to(pg, '#tweakBtn', 90); w(600)
+    for k in [5.0, 6.0, 7.0, 7.8, 8.8]:
         box = pg.locator('#tw_K').bounding_box()
         pg.mouse.move(box['x'] + 8 + (box['width'] - 16) * (k - 3.5) / 5.5, box['y'] + box['height'] / 2, steps=4)
-        pg.evaluate("k => { const e = document.getElementById('tw_K'); e.value = k; e.dispatchEvent(new Event('input')); }", k); w(520)
-    w(500)
+        pg.evaluate("k => { const e = document.getElementById('tw_K'); e.value = k; e.dispatchEvent(new Event('input')); }", k); w(450)
+    w(500); print('K after act:', pg.evaluate("[document.getElementById('tw_K').value, JSON.stringify(__wf.S.tweak)]"), flush=True)
 def act_pvc(pg, w):
     scroll_to(pg, '.layout', 76); w(1200); click_cell(pg, '__wf.S.defaultFocus'); w(5200)
     click_cell(pg, '__wf.S.lvLat'); w(4000); scroll_to(pg, '#ecg12', 120)
