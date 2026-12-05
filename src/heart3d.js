@@ -46,6 +46,12 @@ export class Heart3D {
       s.position.set(p[0], p[1], p[2]); this.scene.add(s);
       const lab = document.createElement('div'); lab.className = 'elabel'; lab.textContent = n; el.appendChild(lab); this.labels.push({ lab, v: s.position, s });
     }
+    // chamber names at the centroid of each chamber's cells
+    for (const [t, n] of [[1, 'LV'], [2, 'RV'], [3, 'RA'], [4, 'LA']]) {
+      let x = 0, y = 0, z = 0, k = 0; for (let c = 0; c < geo.N; c++) if (geo.type[c] === t) { x += geo.pos[c * 3]; y += geo.pos[c * 3 + 1]; z += geo.pos[c * 3 + 2]; k++; }
+      if (!k) continue; const lab = document.createElement('div'); lab.className = 'elabel cl'; lab.textContent = n; lab.title = { LV: 'left ventricle', RV: 'right ventricle', RA: 'right atrium', LA: 'left atrium' }[n]; el.appendChild(lab);
+      this.labels.push({ lab, v: new THREE.Vector3(x / k, y / k, z / k), s: null });
+    }
     this.ray = new THREE.Raycaster();
     let down = null;
     this.renderer.domElement.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
@@ -59,7 +65,7 @@ export class Heart3D {
     this.camera.updateProjectionMatrix(); this.render(); }
   setCut(on) { this.mesh.material.clippingPlanes = on ? [this.clip] : []; this.mesh.material.needsUpdate = true; this.render(); }
   setFocus(c, which = 1) { const m = which === 1 ? this.marker : this.marker2; if (c == null || c < 0) { m.visible = false; } else { const p = this.geo.pos; m.position.set(p[c * 3], p[c * 3 + 1], p[c * 3 + 2]); m.visible = true; } this.render(); }
-  highlightLead(name) { for (const l of this.labels) { const on = l.lab.textContent === name; l.lab.classList.toggle('on', on); l.s.material.color.set(on ? '#3182f6' : '#8b95a1'); } this.render(); }
+  highlightLead(name) { for (const l of this.labels) { if (!l.s) continue; const on = l.lab.textContent === name; l.lab.classList.toggle('on', on); l.s.material.color.set(on ? '#3182f6' : '#8b95a1'); } this.render(); }
 
   pick(e) {
     const r = this.renderer.domElement.getBoundingClientRect();

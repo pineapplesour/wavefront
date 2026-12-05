@@ -6,6 +6,8 @@ Wavefront is a 3D heart you can break in the browser. Block a bundle branch, sta
 
 ![Wavefront](docs/screenshot.png)
 
+**For:** medical and nursing students learning the 12-lead ECG, and teachers who send a broken-heart link as an exercise.
+
 ## Why
 
 ECGs are taught as patterns to memorise, and the link between what goes wrong inside the heart and the squiggle on the paper is usually missing. A 2020 meta-analysis of 78 studies found that before training, medical students read ECGs correctly 42% of the time and residents 56% of the time (Cook DA, Oh S, Pusic MV. *JAMA Intern Med.* 2020;180(11):1461-1471). Wavefront lets a learner **cause** a pattern and see where it comes from.
@@ -25,7 +27,7 @@ ECGs are taught as patterns to memorise, and the link between what goes wrong in
 2. **Activation**: shortest-path (eikonal) solver on the 26-neighbour voxel graph. Atria 1.0 m/s, Purkinje 1.7 m/s, muscle 0.4 m/s, 95 ms AV delay, 18 ms extra delay to enter the Purkinje layer from muscle.
 3. **Action potentials**: per-cell analytic action potential; duration depends on wall depth, activation time, right vs left ventricle and the scenario (potassium, ischaemia, drugs).
 4. **ECG**: each cell's voltage gradient is a current dipole; electrode potential = sum over cells of `-∇Vm · (r_e - r)/|r_e - r|³` (infinite homogeneous conductor). Because the discrete gradient is linear, it is folded into one weight per cell and electrode, so a 10-second 12-lead ECG takes about 0.2 s. Leads are formed exactly as an ECG machine does (Einthoven, Goldberger, Wilson central terminal).
-5. **Breaking things**: blocked bundle branch = no fast entry on that side; ischaemia = raised resting potential (-65 mV), lower plateau, shorter action potential in a coronary territory; scar = cells removed from the source; potassium = faster, steeper repolarisation and slower conduction.
+5. **Breaking things** (each beat is simulated; multi-beat rhythms place simulated beats on a rule-based timeline): blocked bundle branch = no fast entry on that side; ischaemia = raised resting potential (-65 mV), lower plateau, shorter action potential in a coronary territory; scar = cells removed from the source; potassium = faster, steeper repolarisation and slower conduction.
 
 The simulation runs in a Web Worker (`src/worker.js`); the 3D view uses three.js instanced cubes (`src/heart3d.js`); the ECG paper is canvas (`src/ecg.js`).
 
@@ -33,10 +35,10 @@ The simulation runs in a Web Worker (`src/worker.js`); the 3D view uses three.js
 
 `tools/validate.mjs` runs every scenario and checks the textbook signature using only the simulated signals (PR, QRS width, axis, R-wave progression, ST shifts, Q waves, T-wave height, delta wave, PVC morphology by origin). **36 of 36 checks pass** (including adult amplitude limits for the healthy heart); the table with measured values is on the site's *How it works* page and in `data/validation.json`.
 
-**Compared with real patients (PTB-XL, PhysioNet, CC BY 4.0):** `tools/ptbxl_compare.py` builds median beats from up to 40 human-validated records per condition and correlates them with the simulated beats. Breaking the heart moves the ECG towards the real disease in 5 of 7 conditions, but only 3 of 8 simulated conditions are closer to their own real class than to every other class, and the healthy heart reaches r = 0.65 against real normal ECGs. Full table on the *How it works* page. (PTB-XL files are downloaded to a cache folder you choose; they are not in this repository.)
+**Compared with real patients (PTB-XL, PhysioNet, CC BY 4.0):** `tools/ptbxl_compare.py` builds median beats from up to 40 human-validated records per condition and correlates them with the simulated beats. Breaking the heart moves the ECG towards the real disease in 5 of 7 conditions, but only 3 of 8 simulated conditions are closer to their own real class than to every other class, and the healthy heart reaches r = 0.65 against real normal ECGs (and the same 0.65 against real inferior STEMI). The model gets the direction of change right more often than the exact shape. Full table on the *How it works* page. (PTB-XL files are downloaded to a cache folder you choose; they are not in this repository.)
 
 ```bash
-npm test                       # unit tests + all validation checks (Node 18+)
+npm test                       # 8 tests: solver, scar, determinism, pace map + all validation checks (Node 18+)
 node tools/validate.mjs        # print the validation table
 python3 -m http.server 8000    # then open http://localhost:8000
 ```

@@ -90,3 +90,4 @@ footer{color:var(--g500);font-size:13px;text-align:center;padding:20px 0}footer 
 .player input[type=range]{min-width:0;width:100%}.player{min-width:0}
 .ptbgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ptbgrid figure{margin:0}.ptb{width:100%;display:block;border-radius:10px}.ptbgrid figcaption{font-size:13px;color:var(--g600);margin-top:4px}
 @media (max-width:640px){.ptbgrid{grid-template-columns:minmax(0,1fr)}}
+.elabel.cl{color:#191f28;background:rgba(255,255,255,.82);border-radius:6px;padding:1px 5px;font-size:12px;letter-spacing:.3px}
