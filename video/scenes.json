@@ -37,6 +37,6 @@
  },
  {
   "id": "close",
-  "say": "Teachers can copy a link to any broken heart and send it as an exercise. Wavefront is free, runs in any browser, and is open source. It is a teaching model, not a diagnostic tool. Break something, and see why the ECG changes."
+  "say": "Teachers can send any broken heart as a predict-the-ECG exercise: the student sees the heart, and the ECG stays hidden until they reveal it. Wavefront is free, runs in any browser, and is open source. It is a teaching model, not a diagnostic tool."
  }
 ]

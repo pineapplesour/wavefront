@@ -5,8 +5,8 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "validate": "node tools/validate.mjs data/validation.json",
-    "deploy": "wrangler deploy",
-    "preview": "wrangler dev"
+    "deploy": "tools/build.sh && wrangler pages deploy dist --project-name wavefront-ecg",
+    "preview": "tools/build.sh && wrangler pages dev dist"
   },
   "devDependencies": {
     "wrangler": "^4.171.0"

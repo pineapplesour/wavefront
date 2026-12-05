@@ -71,10 +71,10 @@ def act_how(pg, w):
     pg.evaluate("() => { const h = [...document.querySelectorAll('#about h2')].find(e => e.textContent.includes('real patients')); window.scrollTo({top: h.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth'}) }"); w(4500)
     scroll_to(pg, '.ptbgrid', 90)
 def act_close(pg, w):
-    w(1500); pg.evaluate("__wf.S.t = -40")
+    w(5500); pg.click('#predictShow'); w(1500); pg.evaluate("__wf.S.t = -40")
 
 ACTS = {'intro': ('', act_intro), 'normal': ('', act_normal), 'lbbb': ('', act_lbbb), 'stemi': ('', act_stemi), 'potassium': ('', act_potassium),
-        'pvc': ('', act_pvc), 'pace': ('#pace', act_pace), 'quiz': ('#name', act_quiz), 'how': ('#about', act_how), 'close': ('', act_close)}
+        'pvc': ('', act_pvc), 'pace': ('#pace', act_pace), 'quiz': ('#name', act_quiz), 'how': ('#about', act_how), 'close': ('#explore?s=lbbb&mode=predict', act_close)}
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'])

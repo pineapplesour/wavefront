@@ -1,11 +1,7 @@
+// Cloudflare Pages: `npm run deploy` builds dist/ and uploads it to the wavefront-ecg Pages project
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "wavefront",
+  "name": "wavefront-ecg",
   "compatibility_date": "2026-12-01",
-  "observability": {
-    "enabled": true
-  },
-  "assets": {
-    "directory": "."
-  }
+  "pages_build_output_dir": "dist"
 }

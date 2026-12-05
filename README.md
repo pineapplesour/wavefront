@@ -18,7 +18,7 @@ ECGs are taught as patterns to memorise, and the link between what goes wrong in
 - **Find the origin** (pace mapping): a mystery extra beat starts somewhere. Click where you think it started; your guess is simulated and its 12-lead QRS is compared with the mystery beat (mean correlation across 12 leads), the way electrophysiologists pace-map before an ablation.
 - **Name that ECG**: a 10-second ECG from a hidden scenario, four choices, then the heart shows you why.
 - **Compare with healthy**: the healthy beat is overlaid (blue dashed) on the live trace.
-- **Share a broken heart**: copy a link to the exact heart (scenario, extra-beat origin, sliders), e.g. `#explore?s=hyperk&K=8.2`, to send as an exercise.
+- **Share a broken heart**: copy a link to the exact heart (scenario, extra-beat origin, sliders), e.g. `#explore?s=hyperk&K=8.2`. Add `&mode=predict` (or use the second share button) for a "predict the ECG" exercise: the ECG stays blurred until the student reveals it.
 - **Tweak the physics**: heart rate, AV delay, Purkinje and muscle conduction speed, action potential length, potassium.
 
 ## How it works
@@ -41,11 +41,12 @@ The simulation runs in a Web Worker (`src/worker.js`); the 3D view uses three.js
 npm test                       # 8 tests: solver, scar, determinism, pace map + all validation checks (Node 18+)
 node tools/validate.mjs        # print the validation table
 python3 -m http.server 8000    # then open http://localhost:8000
+npm run deploy                 # build dist/ and deploy to Cloudflare Pages
 ```
 
 ## Limits
 
-Teaching model only, not a diagnostic tool; the PTB-XL comparison above is a shape check against median beats, not a clinical validation. Not yet tested with students. Idealised geometry, isotropic conduction (no fibre direction), no torso boundary or lungs. Chest electrode distance is the one free amplitude setting (set so the healthy heart meets adult limits); old inferior infarct Q waves are deeper than in most patients. RBBB's R′ in V1 is smaller than in most patients; anterior STEMI shows no reciprocal inferior ST depression; atrial fibrillation and re-entry are not modelled (they need a reaction-diffusion model). Rhythm strips are built by placing simulated beats on a timeline.
+Teaching model only, not a diagnostic tool; the PTB-XL comparison above is a shape check against median beats, not a clinical validation. Not yet tested with students. Idealised geometry, isotropic conduction (no fibre direction), no torso boundary or lungs. Chest electrode distance is the one free amplitude setting (set so the healthy heart meets adult limits); old inferior infarct Q waves are deeper than in most patients. RBBB's R′ in V1 is smaller than in most patients; anterior STEMI shows no reciprocal inferior ST depression; LBBB's ST-T in V6 points the right way but is small (area -2 vs QRS +61 µV·s); atrial fibrillation and re-entry are not modelled (they need a reaction-diffusion model). Rhythm strips are built by placing simulated beats on a timeline.
 
 ## Credits
 

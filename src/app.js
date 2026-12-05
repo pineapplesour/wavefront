@@ -37,6 +37,7 @@ let geo, heart;
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
 function go(view) {
   if (!['explore', 'pace', 'name', 'about'].includes(view)) return;
+  if (view !== 'explore') setPredict(false);
   S.view = view; if (!location.hash.startsWith('#' + view + '?')) history.replaceState(null, '', '#' + view);
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
   document.querySelectorAll('.view').forEach((v) => (v.hidden = v.dataset.view !== view));
@@ -56,7 +57,7 @@ function buildScenarioList() {
     for (const s of SCENARIOS.filter((x) => x.group === g.id)) {
       const b = document.createElement('button'); b.className = 'scn'; b.dataset.id = s.id;
       b.innerHTML = `<span class="ic">${s.emoji}</span><span><div class="t">${s.name}</div>${s.sub ? `<div class="s">${s.sub}</div>` : ''}</span>`;
-      b.addEventListener('click', () => { S.tweak = {}; select(s); });
+      b.addEventListener('click', () => { S.tweak = {}; setPredict(false); select(s); });
       d.appendChild(b);
     }
     el.appendChild(d);
@@ -130,16 +131,17 @@ function renderExplain(scn, r) {
   const k = r.cfg.K ?? BASE.K;
   $('#explain').innerHTML = `<h3>${scn.emoji} ${scn.name}</h3><div class="sub">${scn.sub || 'Normal sinus rhythm'}</div>
     <div class="blk"><b>What we changed in the heart</b><p>${scn.did}</p></div>
-    <div class="blk"><b>What to look for on the ECG</b><p>${scn.see}</p></div>
+    <div class="blk hideable"><b>What to look for on the ECG</b><p>${scn.see}</p></div>
     ${scn.id === 'hyperk' ? `<div class="blk kslider"><label for="kInline">Serum potassium: <span id="kv">${k.toFixed(1)}</span> mmol/L</label><input id="kInline" type="range" min="3.5" max="9" step="0.1" value="${k}" style="width:100%;accent-color:#3182f6"></div>` : ''}
-    <div class="blk"><b>What the simulation measured</b><ul class="found">${lines.join('')}</ul></div>
-    <button class="ghostbtn share" id="shareBtn">🔗 Copy a link to this exact heart</button> <span class="hint">Teachers: send it as an exercise.</span>`;
+    <div class="blk hideable"><b>What the simulation measured</b><ul class="found">${lines.join('')}</ul></div>
+    <div class="row"><button class="ghostbtn share" id="shareBtn">🔗 Copy a link to this exact heart</button><button class="ghostbtn share" id="sharePredict">📝 Copy as a "predict the ECG" exercise</button></div><div class="hint">The exercise link hides the ECG until the student has made a prediction.</div>`;
+  $('#sharePredict').addEventListener('click', async () => { const u = shareLink(true); try { await navigator.clipboard.writeText(u); toast('Exercise link copied. The ECG stays hidden until the student presses "Show the ECG".'); } catch { prompt('Copy this link:', u); } });
   $('#shareBtn').addEventListener('click', async () => { const u = shareLink(); try { await navigator.clipboard.writeText(u); toast('Link copied. Anyone who opens it gets this heart.'); } catch { prompt('Copy this link:', u); } history.replaceState(null, '', u.slice(u.indexOf('#'))); });
   const ki = $('#kInline'); if (ki) ki.addEventListener('input', () => { $('#kv').textContent = (+ki.value).toFixed(1); S.tweak.K = +ki.value; debounced(); });
 }
 
-function shareLink() {
-  const q = new URLSearchParams({ s: S.scn.id }); if (S.scn.needsFocus && S.focus >= 0) q.set('f', S.focus);
+function shareLink(predict = false) {
+  const q = new URLSearchParams({ s: S.scn.id }); if (predict) q.set('mode', 'predict'); if (S.scn.needsFocus && S.focus >= 0) q.set('f', S.focus);
   for (const [k, v] of Object.entries(S.tweak)) q.set(k, v);
   return location.origin + location.pathname + '#explore?' + q.toString();
 }
@@ -148,7 +150,17 @@ function readLink(hash) {
   const scn = SCENARIOS.find((x) => x.id === q.get('s')); if (!scn) return false;
   S.tweak = {}; for (const k of ['rate', 'avDelay', 'vPurk', 'vMyo', 'apd', 'K']) if (q.has(k) && isFinite(+q.get(k))) S.tweak[k] = +q.get(k);
   if (q.has('f') && Number.isInteger(+q.get('f')) && +q.get('f') >= 0 && +q.get('f') < geo.N && geo.type[+q.get('f')] <= 2) S.focus = +q.get('f');
-  S.scn = scn; return true;
+  S.scn = scn; if (q.get('mode') === 'predict') setPredict(true); return true;
+}
+// "predict the ECG" exercise: the heart and what was changed stay visible, every ECG view is blurred until the student reveals it
+function setPredict(on) {
+  document.body.classList.toggle('predict', on); let b = $('#predictBar');
+  if (on && !b) {
+    b = document.createElement('section'); b.id = 'predictBar'; b.className = 'card predictbar';
+    b.innerHTML = '<div><div class="eyebrow">Exercise: predict the ECG</div><div class="hint">Read what was changed in this heart and watch the wave spread. Before you look: what will V1, V6 and the rhythm strip show? Write it down, then reveal.</div></div><button class="btn" id="predictShow">Show the ECG</button>';
+    $('#hero').after(b); $('#predictShow').addEventListener('click', () => { setPredict(false); toast('Compare the ECG with your prediction.'); });
+  }
+  if (b) b.hidden = !on;
 }
 
 // ---------------------------------------------------------------- lead chips + live trace
