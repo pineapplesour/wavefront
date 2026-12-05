@@ -1,6 +1,6 @@
 # Wavefront: break a heart, watch the ECG change
 
-**Live:** https://wavefront-ecg.pages.dev · GenHacks 2026, Healthcare & Environmental track
+**Live:** https://wavefront-ecg.pages.dev · **Demo video (2:44):** https://vimeo.com/1252909451 · GenHacks 2026, Healthcare & Environmental track
 
 Wavefront is a 3D heart you can break in the browser. Block a bundle branch, starve a wall of oxygen, add an extra wire or move an extra beat, and a physics model computes the 12-lead ECG you would record. Every beat on the paper is computed from about 10,000 simulated heart cells (multi-beat rhythms place those simulated beats on a rule-based timeline).
 
