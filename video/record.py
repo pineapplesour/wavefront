@@ -130,7 +130,8 @@ with open(os.path.join(OUT, 'demo.srt'), 'w') as f:
 lst = os.path.join(OUT, 'list.txt'); open(lst, 'w').write(''.join(f"file '{c}'\n" for c in clips))
 joined = os.path.join(OUT, 'joined.mp4')
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', joined], check=True)
-style = "FontName=Pretendard,FontSize=17,PrimaryColour=&H00FFFFFF,BackColour=&H90281F19,BorderStyle=4,Outline=0,Shadow=0,MarginV=22,Bold=1"
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', joined, '-vf', f"subtitles={os.path.join(OUT, 'demo.srt')}:force_style='{style}'",
+# captions sit in a dark band under the app, so they never cover the UI
+style = "FontName=Pretendard,FontSize=12,PrimaryColour=&H00FFFFFF,BorderStyle=1,Outline=0,Shadow=0,MarginV=8,Bold=1"
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', joined, '-vf', f"pad={W}:{H + 120}:0:0:color=0x191f28,subtitles={os.path.join(OUT, 'demo.srt')}:force_style='{style}'",
                 '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'copy', os.path.join(OUT, 'demo.mp4')], check=True)
 print('demo.mp4', round(dur(os.path.join(OUT, 'demo.mp4')), 1), 's')

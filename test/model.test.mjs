@@ -43,8 +43,7 @@ test('pace map: guesses near the true origin match better than far ones', () => 
   const near = [], far = [];
   for (let c = 0; c < cell.N && (near.length < 4 || far.length < 4); c++) {
     if (cell.type[c] > 2 || !(cell.epi[c] || cell.endoL[c] || cell.endoR[c])) continue; const d = dist(c, target);
-    if (d > 3 && d < 10 && near.length < 4) near.push(c); else if (d > 45 && far.length < 4 && c % 5 === 0) far.push(c); continue;
-    if (d < 10 && near.length < 4) near.push(c); else if (d > 45 && far.length < 4) far.push(c);
+    if (d > 3 && d < 10 && near.length < 4) near.push(c); else if (d > 45 && far.length < 4 && c % 5 === 0) far.push(c);
   }
   const avg = (cs) => cs.reduce((s, c) => s + paceMatch(ref, paceBeat(cell, {}, c).leads), 0) / cs.length;
   const mn = avg(near), mf = avg(far);

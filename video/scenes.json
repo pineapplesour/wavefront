@@ -13,7 +13,7 @@
  },
  {
   "id": "stemi",
-  "say": "Block the LAD artery. The purple wall is starved of oxygen, so its cells rest at a higher voltage. Current flows between sick and healthy muscle, and the ST segment rises in V1 to V4. I only changed the cells' voltages. The elevation itself comes out of the physics."
+  "say": "Block the LAD artery. The purple wall is starved of oxygen, so its cells rest at a higher voltage. Current flows between sick and healthy muscle, and the ST segment rises in V1 to V4. I only changed the cells' voltages. The elevation comes out of the physics; only its size depends on my settings."
  },
  {
   "id": "potassium",
